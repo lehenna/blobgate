@@ -1,0 +1,31 @@
+# Docker Compose. install.sh sets everything up; to do it by hand, see docs/installation.md.
+# This file opens no ports: for that, add compose.panel-port.yml, compose.api-port.yml
+# and, for the CDN, compose.cdn-port.yml.
+services:
+  blobgate:
+    image: ${BLOBGATE_IMAGE:-ghcr.io/lehenna/blobgate:latest}
+    container_name: blobgate
+    restart: unless-stopped
+    environment:
+      BLOBGATE_MASTER_KEY: ${BLOBGATE_MASTER_KEY:?missing in .env}
+      BLOBGATE_ADMIN_PASSWORD: ${BLOBGATE_ADMIN_PASSWORD:-}
+      BLOBGATE_PUBLIC_URL: ${BLOBGATE_PUBLIC_URL:-}
+      BLOBGATE_CDN_ADDR: ${BLOBGATE_CDN_ADDR:-0.0.0.0:2564}
+      BLOBGATE_TRUSTED_PROXIES: ${BLOBGATE_TRUSTED_PROXIES:-}
+      BLOBGATE_MAX_UPLOADS: ${BLOBGATE_MAX_UPLOADS:-16}
+    volumes:
+      - data:/data
+    networks: [app]
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  app:
+    name: ${NETWORK:-blobgate}
+    external: true
+
+volumes:
+  data:
+    name: blobgate_data

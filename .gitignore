@@ -1,0 +1,15 @@
+/data/
+/bin/
+.env
+.env.bak
+.env.tmp
+*.exe
+*.db
+*.db-*
+/web/node_modules/
+/web/dist/*
+!/web/dist/.gitkeep
+/web/dist-demo/
+/site/node_modules/
+/site/dist/
+/site/.astro/

@@ -1,0 +1,5 @@
+# Opens the CDN on a server IP. Not needed if your proxy is in the same network.
+services:
+  blobgate:
+    ports:
+      - "${BIND:-127.0.0.1}:${CDN_PORT:-2564}:2564"

@@ -1,0 +1,5 @@
+# Opens the panel on a server IP. 127.0.0.1 = only this server.
+services:
+  blobgate:
+    ports:
+      - "${BIND:-127.0.0.1}:${PANEL_PORT:-2562}:2562"

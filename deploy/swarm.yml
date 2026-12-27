@@ -1,0 +1,64 @@
+# Docker Swarm, in the same network as your proxy. install.sh sets everything up;
+# to deploy it by hand or from Portainer, see docs/installation.md.
+# It opens no ports: the proxy points to blobgate:2562 and the apps in the network use
+# http://blobgate:2563.
+version: "3.8"
+
+services:
+  blobgate:
+    image: ${BLOBGATE_IMAGE:-ghcr.io/lehenna/blobgate:latest}
+    environment:
+      BLOBGATE_MASTER_KEY_FILE: /run/secrets/blobgate_master_key
+      BLOBGATE_ADMIN_PASSWORD_FILE: /run/secrets/blobgate_admin_password
+      BLOBGATE_PUBLIC_URL: ${BLOBGATE_PUBLIC_URL:?set the panel URL}
+      BLOBGATE_CDN_ADDR: ${BLOBGATE_CDN_ADDR:-0.0.0.0:2564}
+      BLOBGATE_TRUSTED_PROXIES: ${BLOBGATE_TRUSTED_PROXIES:-}
+      BLOBGATE_MAX_UPLOADS: ${BLOBGATE_MAX_UPLOADS:-16}
+      GOMEMLIMIT: 400MiB
+    secrets:
+      - source: blobgate_master_key
+        uid: "65532"
+        gid: "65532"
+        mode: 0400
+      - source: blobgate_admin_password
+        uid: "65532"
+        gid: "65532"
+        mode: 0400
+    volumes:
+      - data:/data
+    networks:
+      proxy:
+        aliases: [blobgate]
+    stop_grace_period: 30s
+    read_only: true
+    cap_drop: [ALL]
+    deploy:
+      replicas: 1 # SQLite: never more than one
+      placement:
+        # The image and the data are on a single node.
+        constraints: ["node.id == ${NODE:?set the node ID}"]
+      update_config:
+        order: stop-first
+      rollback_config:
+        order: stop-first
+      restart_policy:
+        condition: any
+        delay: 5s
+      resources:
+        limits:
+          memory: 512M
+
+networks:
+  proxy:
+    name: ${NETWORK:-proxy_net}
+    external: true
+
+volumes:
+  data:
+    name: blobgate_data
+
+secrets:
+  blobgate_master_key:
+    external: true
+  blobgate_admin_password:
+    external: true

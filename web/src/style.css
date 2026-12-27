@@ -1,0 +1,39 @@
+/* Sillar va sobre la base de Tailwind y debajo de sus utilidades. */
+@layer theme, base, sillar, components, utilities;
+@import "tailwindcss";
+@import "@lehenna/styles/styles.css";
+@import "@fontsource-variable/onest";
+@import "@fontsource-variable/gabarito";
+@import "@fontsource-variable/jetbrains-mono";
+@import "./theme.css";
+
+@layer base {
+  html {
+    scrollbar-width: thin;
+  }
+  body {
+    @apply min-h-dvh bg-paper font-sans text-ink-900 antialiased selection:bg-glow selection:text-ink-950 dark:bg-night dark:text-ink-100;
+  }
+  h1, h2 { @apply font-display; }
+  button:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+  dialog::backdrop { background: rgb(4 16 14 / 0.6); backdrop-filter: blur(3px); }
+}
+
+@layer components {
+  .card { @apply rounded-2xl border border-ink-300 bg-white shadow-sm dark:border-ink-800 dark:bg-ink-900; }
+  .muted { @apply text-ink-600 dark:text-ink-400; }
+  .code-box { @apply flex items-start gap-2 rounded-xl bg-ink-900 p-3 pl-4 text-ink-100 dark:bg-ink-950 dark:ring-1 dark:ring-ink-800; }
+  .code-box .sl-icon-button { color: var(--color-ink-300); }
+}
+
+/* Ajustes sobre piezas de Sillar. */
+.sl-icon-button.is-danger:hover { color: var(--sl-color-danger); }
+.sl-dialog.modal-wide { width: calc(100% - 2rem); max-width: 56rem; }
+.sr-label .sl-label, .check-only span { @apply sr-only; }
+
+/* Solo lo usa la demo. */
+.demo-notice { position: fixed; left: 1rem; bottom: 1rem; z-index: 45; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; max-width: min(34rem, 100% - 2rem); margin: 0; padding: 0.625rem 0.75rem 0.625rem 1rem; border-radius: 1rem; background: var(--sl-color-text); color: var(--sl-color-bg); box-shadow: var(--sl-shadow); font-size: 0.75rem; }
+.demo-notice span { flex: 1; min-width: 12rem; }
+.demo-notice a { font-weight: 700; text-decoration: underline; }
+.demo-notice button { font-size: 1.125rem; line-height: 1; padding-inline: 0.25rem; }

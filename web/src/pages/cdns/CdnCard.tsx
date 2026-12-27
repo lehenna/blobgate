@@ -1,0 +1,44 @@
+import { Pencil, Trash2 } from 'lucide-react';
+import { api, enc } from '../../lib/api';
+import { count } from '../../lib/format';
+import { keys } from '../../lib/queries';
+import type { Cdn } from '../../lib/types';
+import { useAction } from '../../lib/useAction';
+import { Badge, Button, CodeBox, ConfirmIconButton } from '../../ui';
+import { cacheModes } from './cacheModes';
+
+export function CdnCard({ cdn: c, onEdit }: { cdn: Cdn; onEdit: () => void }) {
+  const remove = useAction({ run: () => api.delete(`/cdns/${enc(c.slug)}`), refresh: [keys.cdns], success: 'CDN deleted' });
+  return (
+    <li className="card flex flex-col gap-4 p-5">
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-lg font-extrabold break-words">{c.name}</h2>
+        <div className="flex flex-wrap justify-end gap-1.5">
+          <Badge>{cacheModes[c.cache].label.toLowerCase()}</Badge>
+          {c.rateLimit > 0 && <Badge>{c.rateLimit}/min</Badge>}
+        </div>
+      </div>
+      <ul className="grid gap-1 text-sm">
+        {c.mounts.map((m) => (
+          <li key={m.path} className="font-mono text-xs break-all">
+            /{m.path} <span className="muted">→ {m.app}/{m.folder}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="muted text-xs">{c.domain ? `Point your proxy for ${c.domain} to port 2564, keeping the Host header.` : 'Point your proxy to this address:'}</p>
+      <CodeBox text={c.domain ? `http://blobgate:2564   (Host: ${c.domain})` : `http://blobgate:2564/${c.slug}/`} label={`Copy address of ${c.name}`} />
+      <div className="mt-auto flex items-center gap-2">
+        <Button small variant="outline" onClick={onEdit}><Pencil className="size-4" /> Edit</Button>
+        <span className="muted text-xs">{count(c.mounts.length, 'folder')}</span>
+        <ConfirmIconButton
+          label={`Delete ${c.name}`}
+          className="ml-auto"
+          question={{ title: 'Delete CDN', text: `“${c.name}” will stop serving. The files stay in the bucket.`, action: 'Delete CDN' }}
+          onConfirm={() => remove.mutate()}
+        >
+          <Trash2 className="size-4" />
+        </ConfirmIconButton>
+      </div>
+    </li>
+  );
+}

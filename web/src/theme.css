@@ -1,0 +1,59 @@
+/* Colores y tipografías de Blobgate: los comparten el panel y la web. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Gabarito Variable", var(--font-sans);
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  /* Neutros con tinte petróleo */
+  --color-ink-50: #f3f8f6;
+  --color-ink-100: #e6efec;
+  --color-ink-200: #d2dfdb;
+  --color-ink-300: #b4c6c1;
+  --color-ink-400: #859c97;
+  --color-ink-500: #5e7671;
+  --color-ink-600: #455c57;
+  --color-ink-700: #314743;
+  --color-ink-800: #1e3531;
+  --color-ink-900: #122623;
+  --color-ink-950: #0a1917;
+  --color-paper: #ecf3f0;
+  --color-night: #0a1715;
+  /* Petróleo: enlaces, foco y estados activos. Azafrán: la acción principal. */
+  --color-brand: #0c7c6a;
+  --color-brand-dark: #086253;
+  --color-brand-soft: #62d5bd;
+  --color-glow: #f6b73c;
+  --color-glow-deep: #e9a21b;
+  --animate-pop: pop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  }
+}
+
+@layer sillar.tokens {
+  :root {
+    --sl-color-bg: var(--color-paper);
+    --sl-color-surface: #fff;
+    --sl-color-surface-2: var(--color-ink-100);
+    --sl-color-text: var(--color-ink-900);
+    --sl-color-muted: var(--color-ink-600);
+    --sl-color-border: var(--color-ink-300);
+    --sl-color-accent: var(--color-brand);
+    --sl-color-primary: var(--color-glow);
+    --sl-color-primary-hover: var(--color-glow-deep);
+    --sl-color-on-primary: var(--color-ink-950);
+    --sl-font: var(--font-sans);
+    --sl-font-display: var(--font-display);
+    --sl-font-mono: var(--font-mono);
+  }
+  :root[data-theme='dark'] {
+    --sl-color-bg: var(--color-night);
+    --sl-color-surface: var(--color-ink-900);
+    --sl-color-surface-2: var(--color-ink-800);
+    --sl-color-text: var(--color-ink-100);
+    --sl-color-muted: var(--color-ink-400);
+    --sl-color-border: var(--color-ink-700);
+    --sl-color-accent: var(--color-brand-soft);
+  }
+}

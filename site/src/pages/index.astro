@@ -1,0 +1,77 @@
+---
+import { Arches, CodeBox, CodeTabs, FeatureCard, Footer, Grid, Kicker, Navbar, Section, ThemeToggle, Timeline } from '@lehenna/astro';
+import cdn from '../assets/cdn.png';
+import files from '../assets/files.png';
+import users from '../assets/users.png';
+import Shot from '../components/Shot.astro';
+import { docs, examples, features, install, repo, steps } from '../content';
+import Layout from '../layouts/Layout.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const demo = `${base}demo/`;
+const nav = [
+  { label: 'Features', href: '#features' },
+  { label: 'How it works', href: '#how' },
+  { label: 'API', href: '#api' },
+  { label: 'Install', href: '#install' },
+  { label: 'GitHub', href: repo, icon: 'external' },
+];
+---
+
+<Layout title="Blobgate: a gate between your apps and your S3 storage" description="Self-hosted S3 gateway with a token per app, a web panel, a REST API and a public CDN for the folders you choose.">
+  <Arches class="opacity-70" />
+  <Navbar items={nav}>
+    <a slot="brand" href={base} class="flex items-center gap-2.5 font-display text-xl font-extrabold">
+      <img src={`${base}favicon.svg`} alt="" width="28" height="28" /> Blobgate
+    </a>
+    <ThemeToggle slot="actions" />
+  </Navbar>
+
+  <main id="main">
+    <header class="wrap flex flex-col items-center gap-6 pt-16 pb-12 text-center sm:pt-24">
+      <Kicker>Self-hosted · Open source · MIT</Kicker>
+      <h1 class="max-w-3xl text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">A gate between your apps and your <span class="text-brand dark:text-brand-soft">S3 storage</span></h1>
+      <p class="lead max-w-2xl">Each app stores its files with its own token, can only reach its own space, and never sees the bucket credentials.</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a class="cta cta-primary" href={demo} data-hover="shine">Try the demo</a>
+        <a class="cta cta-ghost" href="#install">Install it</a>
+      </div>
+      <p class="text-sm text-ink-600 dark:text-ink-400">The demo runs entirely in your browser: simulated storage, nothing is sent anywhere.</p>
+    </header>
+
+    <div class="wrap"><Shot image={files} alt="Files of an app in the Blobgate panel" url="blobgate.example.com" eager /></div>
+
+    <div class="wrap">
+      <Section id="features" eyebrow="01 / Features" title="Everything between your app and the bucket">
+        <Grid class="features" min="18rem">
+          {features.map((f) => <FeatureCard icon={f.icon} title={f.title}>{f.text}</FeatureCard>)}
+        </Grid>
+      </Section>
+
+      <Section id="how" eyebrow="02 / How it works" title="Three steps and your app is uploading">
+        <Timeline items={steps.map((s, i) => ({ value: `Step ${i + 1}`, label: s.title, text: s.text }))} />
+        <div class="mt-8 grid gap-6 lg:grid-cols-2">
+          <Shot image={users} alt="Users of the Blobgate panel" url="blobgate.example.com/users" />
+          <Shot image={cdn} alt="A public CDN configured in the Blobgate panel, in dark mode" url="blobgate.example.com/cdns" />
+        </div>
+      </Section>
+
+      <Section id="api" eyebrow="03 / API" title="Plain HTTP, no SDK needed">
+        <CodeTabs tabs={examples} />
+      </Section>
+
+      <Section id="install" eyebrow="04 / Install" title="One command on your server">
+        <p class="lead mb-4">All you need is Docker. The installer asks how you want to reach the panel and does the rest.</p>
+        <CodeBox text={install} />
+        <p class="mt-6 flex flex-wrap gap-3">
+          <a class="cta cta-ghost" href={`${repo}/blob/main/docs/installation.md`}>Read the guide</a>
+          <a class="cta cta-primary" href={demo} data-hover="shine">Try the demo first</a>
+        </p>
+      </Section>
+    </div>
+  </main>
+
+  <Footer items={docs} note="Blobgate is free software, released under the MIT license.">
+    <span slot="brand">Blobgate</span>
+  </Footer>
+</Layout>

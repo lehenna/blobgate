@@ -1,0 +1,32 @@
+# Without Docker: binary in /usr/local/bin/blobgate and secrets in /etc/blobgate (root, 0600).
+[Unit]
+Description=Blobgate
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/blobgate serve
+DynamicUser=yes
+StateDirectory=blobgate
+StateDirectoryMode=0700
+LoadCredential=master_key:/etc/blobgate/master_key
+LoadCredential=admin_password:/etc/blobgate/admin_password
+Environment=BLOBGATE_DATA_DIR=/var/lib/blobgate
+Environment=BLOBGATE_MASTER_KEY_FILE=%d/master_key
+Environment=BLOBGATE_ADMIN_PASSWORD_FILE=%d/admin_password
+# For Tailscale or a LAN, replace 127.0.0.1 with the server IP in that network.
+Environment=BLOBGATE_PANEL_ADDR=127.0.0.1:2562
+Environment=BLOBGATE_API_ADDR=127.0.0.1:2563
+# Public CDN. To turn it off: off
+Environment=BLOBGATE_CDN_ADDR=127.0.0.1:2564
+Environment=BLOBGATE_PUBLIC_URL=
+Environment=BLOBGATE_TRUSTED_PROXIES=127.0.0.1
+Restart=on-failure
+TimeoutStopSec=30
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

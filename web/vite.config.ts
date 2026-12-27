@@ -1,0 +1,40 @@
+import { headScript } from '@lehenna/preferences';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig, type Plugin } from 'vite';
+
+/** Pone tema, contraste y movimiento antes del primer pintado. Va en un archivo porque la CSP no admite scripts en línea. */
+const themeScript = (): Plugin => ({
+  name: 'theme-script',
+  configureServer(server) {
+    server.middlewares.use('/theme.js', (_, res) => res.setHeader('Content-Type', 'text/javascript').end(headScript()));
+  },
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'theme.js', source: headScript() });
+  },
+});
+
+/** La demo es el mismo panel con otra entrada: un Blobgate simulado en el navegador. */
+const demoEntry = (): Plugin => ({
+  name: 'demo-entry',
+  transformIndexHtml: {
+    order: 'pre',
+    handler: (html) =>
+      html
+        .replace('/src/main.tsx', '/src/demo/main.tsx')
+        .replace('src="/theme.js"', 'src="./theme.js"')
+        .replace('<title>Blobgate</title>', '<title>Blobgate demo</title>\n    <meta name="robots" content="noindex" />'),
+  },
+});
+
+export default defineConfig(({ mode }) => {
+  const demo = mode === 'demo';
+  return {
+    plugins: [demo && demoEntry(), themeScript(), react(), tailwindcss()],
+    // Rutas relativas: la demo funciona en cualquier carpeta del sitio.
+    base: demo ? './' : '/',
+    // La CSP solo admite recursos propios, sin data: URIs.
+    build: { assetsInlineLimit: 0, outDir: demo ? 'dist-demo' : 'dist', target: 'es2023' },
+    server: { proxy: demo ? undefined : { '/api': 'http://127.0.0.1:2562' } },
+  };
+});
