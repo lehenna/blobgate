@@ -31,7 +31,7 @@
   }
 }
 
-@layer sillar.tokens {
+@layer sillarui.tokens {
   :root {
     --sl-color-bg: var(--color-paper);
     --sl-color-surface: #fff;

@@ -1,6 +1,6 @@
 # Sillar es propio: sus versiones nuevas no esperan el día de cortesía de pnpm.
 minimumReleaseAgeExclude:
-  - '@lehenna/*'
+  - '@sillarui/*'
 allowBuilds:
   esbuild: true
   sharp: true

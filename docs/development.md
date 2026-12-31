@@ -15,11 +15,11 @@ The rules for code and commits are in [AGENTS.md](../AGENTS.md).
 
 ## Sillar
 
-The panel and the website are built with [Sillar](https://github.com/lehenna/sillar) components, installed from npm as `@lehenna/*`. To update them:
+The panel and the website are built with [Sillar UI](https://github.com/lehenna/sillarui) components, installed from npm as `@sillarui/*`. To update them:
 
 ```sh
-pnpm --dir web up "@lehenna/*" --latest
-pnpm --dir site up "@lehenna/*" --latest
+pnpm --dir web up "@sillarui/*" --latest
+pnpm --dir site up "@sillarui/*" --latest
 ```
 
 Fix component problems in Sillar and publish a new version; do not patch them here.

@@ -1,7 +1,7 @@
 /* Sillar va sobre la base de Tailwind y debajo de sus utilidades. */
-@layer theme, base, sillar, components, utilities;
+@layer theme, base, sillarui, components, utilities;
 @import "tailwindcss";
-@import "@lehenna/styles/styles.css";
+@import "@sillarui/styles/styles.css";
 @import "@fontsource-variable/onest";
 @import "@fontsource-variable/gabarito";
 @import "@fontsource-variable/jetbrains-mono";

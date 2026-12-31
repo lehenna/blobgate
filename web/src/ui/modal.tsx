@@ -1,5 +1,5 @@
-import { openDialog } from '@lehenna/core';
-import { Alert, Dialog, Form } from '@lehenna/react';
+import { openDialog } from '@sillarui/core';
+import { Alert, Dialog, Form } from '@sillarui/react';
 import { useEffect, useId, type ReactNode } from 'react';
 import { Button } from './Button';
 

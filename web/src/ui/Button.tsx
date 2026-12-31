@@ -1,4 +1,4 @@
-import { Button as SillarButton, IconButton as SillarIconButton } from '@lehenna/react';
+import { Button as SillarButton, IconButton as SillarIconButton } from '@sillarui/react';
 import type { ComponentProps, ReactNode } from 'react';
 import { ask, type Question } from '../lib/feedback';
 import { cx } from './cx';
