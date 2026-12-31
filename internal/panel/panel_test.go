@@ -20,6 +20,7 @@ import (
 	"blobgate/internal/s3test"
 	"blobgate/internal/settings"
 	"blobgate/internal/store"
+	"blobgate/internal/store/storetest"
 )
 
 const pw = "contraseña-de-prueba"
@@ -41,8 +42,7 @@ func check(t *testing.T, err error) {
 
 func setup(t *testing.T) *env {
 	t.Helper()
-	st, err := store.Open(t.TempDir())
-	check(t, err)
+	st := storetest.Open(t)
 	c, _ := auth.NewCipher("prueba")
 	fake := s3test.New()
 	up := httptest.NewServer(fake)

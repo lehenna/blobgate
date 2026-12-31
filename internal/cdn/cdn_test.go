@@ -14,6 +14,7 @@ import (
 	"blobgate/internal/objects"
 	"blobgate/internal/s3test"
 	"blobgate/internal/store"
+	"blobgate/internal/store/storetest"
 )
 
 func check(t *testing.T, err error) {
@@ -41,8 +42,7 @@ func (p *policy) TrustedProxies() []netip.Prefix { return nil }
 func setup(t *testing.T, c domain.CDN) *env {
 	t.Helper()
 	ctx := context.Background()
-	st, err := store.Open(t.TempDir())
-	check(t, err)
+	st := storetest.Open(t)
 	ciph, _ := auth.NewCipher("prueba")
 	e := &env{t: t, st: st}
 	fake := s3test.New()

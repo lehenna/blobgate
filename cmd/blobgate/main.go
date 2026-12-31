@@ -35,6 +35,7 @@ const usage = `Usage: blobgate <command>
   serve                     starts the panel, the API and the CDN
   healthcheck               checks that the service responds
   reset-password <user>     generates and shows a new password
+  migrate <destination>     copies the data to another database: a postgres:// URL or "sqlite"
   version                   shows the version`
 
 func main() {
@@ -50,6 +51,8 @@ func main() {
 		err = healthcheck()
 	case args[0] == "reset-password" && len(args) == 2:
 		err = resetPassword(args[1])
+	case args[0] == "migrate" && len(args) <= 2:
+		err = migrate(args[1:])
 	case args[0] == "version" && len(args) == 1:
 		fmt.Println(version)
 	default:
@@ -74,7 +77,7 @@ func serve() error {
 	if err != nil {
 		return err
 	}
-	st, err := store.Open(cfg.DataDir)
+	st, err := openStore(config.Database{DataDir: cfg.DataDir, URL: cfg.DatabaseURL})
 	if err != nil {
 		return err
 	}
@@ -231,15 +234,69 @@ func healthcheck() error {
 	return nil
 }
 
-func resetPassword(name string) error {
-	dir := os.Getenv("BLOBGATE_DATA_DIR")
-	if dir == "" {
-		dir = "./data"
+func openStore(db config.Database) (*store.Store, error) {
+	if db.URL != "" {
+		return store.OpenPostgres(db.URL)
 	}
-	if _, err := os.Stat(dir); err != nil {
+	return store.Open(db.DataDir)
+}
+
+// openExisting es openStore para los comandos sueltos: no crea un directorio
+// vacío si se ejecutan en el sitio equivocado.
+func openExisting() (*store.Store, config.Database, error) {
+	db, err := config.LoadDatabase(os.Getenv)
+	if err != nil {
+		return nil, db, err
+	}
+	if db.URL == "" {
+		if _, err := os.Stat(db.DataDir); err != nil {
+			return nil, db, err
+		}
+	}
+	st, err := openStore(db)
+	return st, db, err
+}
+
+// migrate copia los datos de la base en uso a otra. La de origen no se toca.
+func migrate(args []string) error {
+	// La dirección lleva contraseña: también se puede dar por variable.
+	target := os.Getenv("BLOBGATE_MIGRATE_TO")
+	if len(args) == 1 {
+		target = args[0]
+	}
+	if target != "sqlite" && !config.IsPostgresURL(target) {
+		return errors.New(`say where to copy the data: a postgres:// URL or "sqlite"`)
+	}
+	from, db, err := openExisting()
+	if err != nil {
 		return err
 	}
-	st, err := store.Open(dir)
+	defer from.Close()
+	to := config.Database{DataDir: db.DataDir}
+	if target != "sqlite" {
+		to.URL = target
+	}
+	if to.URL == db.URL {
+		return errors.New("the destination is the database already in use")
+	}
+	dst, err := openStore(to)
+	if err != nil {
+		return err
+	}
+	defer dst.Close()
+	if err := from.CopyTo(context.Background(), dst); err != nil {
+		return err
+	}
+	if to.URL == "" {
+		fmt.Println("Data copied to SQLite. Remove BLOBGATE_DATABASE_URL and restart Blobgate.")
+		return nil
+	}
+	fmt.Println("Data copied to PostgreSQL. Set BLOBGATE_DATABASE_URL, keep the same master key and restart Blobgate.")
+	return nil
+}
+
+func resetPassword(name string) error {
+	st, _, err := openExisting()
 	if err != nil {
 		return err
 	}

@@ -23,6 +23,7 @@ import (
 	"blobgate/internal/objects"
 	"blobgate/internal/s3test"
 	"blobgate/internal/store"
+	"blobgate/internal/store/storetest"
 )
 
 type env struct {
@@ -35,8 +36,7 @@ type env struct {
 func setup(t *testing.T) *env {
 	t.Helper()
 	ctx := context.Background()
-	st, err := store.Open(t.TempDir())
-	check(t, err)
+	st := storetest.Open(t)
 	c, _ := auth.NewCipher("prueba")
 	fake := s3test.New()
 	fake.AccessKey = "AK"

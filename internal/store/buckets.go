@@ -15,13 +15,13 @@ func bucketDest(b *domain.Bucket) []any {
 
 func (s *Store) Buckets(ctx context.Context) ([]domain.Bucket, error) {
 	return query(ctx, s, func(r *sql.Rows, b *domain.Bucket) error { return r.Scan(append(bucketDest(b), &b.Apps)...) },
-		"SELECT "+bucketCols+",(SELECT count(*) FROM apps WHERE bucket_id=b.id) FROM buckets b ORDER BY b.name")
+		"SELECT "+bucketCols+",(SELECT count(*) FROM apps WHERE bucket_id=b.id) FROM buckets b ORDER BY lower(b.name)")
 }
 
 func (s *Store) Bucket(ctx context.Context, id int64) (domain.Bucket, error) {
 	var b domain.Bucket
 	err := s.db.QueryRowContext(ctx, "SELECT "+bucketCols+" FROM buckets b WHERE b.id=?", id).Scan(bucketDest(&b)...)
-	return b, mapErr(err)
+	return b, s.mapErr(err)
 }
 
 func (s *Store) CreateBucket(ctx context.Context, b domain.Bucket) error {

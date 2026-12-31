@@ -32,9 +32,9 @@ func (s *Store) UserByToken(ctx context.Context, hash string) (domain.User, erro
 	var u domain.User
 	var id, last int64
 	err := s.db.QueryRowContext(ctx, "SELECT "+userCols+",t.id,t.last_used_at FROM tokens t JOIN users u ON u.id=t.user_id "+
-		"WHERE t.hash=? AND u.active=1 AND (t.expires_at=0 OR t.expires_at>?)", hash, now).Scan(append(userDest(&u), &id, &last)...)
+		"WHERE t.hash=? AND u.active AND (t.expires_at=0 OR t.expires_at>?)", hash, now).Scan(append(userDest(&u), &id, &last)...)
 	if err != nil {
-		return domain.User{}, mapErr(err)
+		return domain.User{}, s.mapErr(err)
 	}
 	if now-last >= 60 { // evita una escritura por petición
 		_, _ = s.db.ExecContext(ctx, "UPDATE tokens SET last_used_at=? WHERE id=?", now, id)

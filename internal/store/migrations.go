@@ -1,7 +1,7 @@
 package store
 
 // migrations se aplican en orden; la posición es la versión del esquema.
-var migrations = []string{`
+var sqliteMigrations = []string{`
 CREATE TABLE meta (key TEXT PRIMARY KEY, value BLOB NOT NULL) STRICT;
 CREATE TABLE buckets (
   id INTEGER PRIMARY KEY,

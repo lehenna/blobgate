@@ -15,13 +15,13 @@ func userDest(u *domain.User) []any {
 
 func (s *Store) Users(ctx context.Context) ([]domain.User, error) {
 	return query(ctx, s, func(r *sql.Rows, u *domain.User) error { return r.Scan(userDest(u)...) },
-		"SELECT "+userCols+" FROM users u ORDER BY u.username")
+		"SELECT "+userCols+" FROM users u ORDER BY lower(u.username)")
 }
 
 func (s *Store) userWhere(ctx context.Context, where string, args ...any) (domain.User, error) {
 	var u domain.User
 	err := s.db.QueryRowContext(ctx, "SELECT "+userCols+" FROM users u "+where, args...).Scan(userDest(&u)...)
-	return u, mapErr(err)
+	return u, s.mapErr(err)
 }
 
 func (s *Store) User(ctx context.Context, id int64) (domain.User, error) {
@@ -29,28 +29,30 @@ func (s *Store) User(ctx context.Context, id int64) (domain.User, error) {
 }
 
 func (s *Store) UserByName(ctx context.Context, name string) (domain.User, error) {
-	return s.userWhere(ctx, "WHERE u.username=?", clean(name))
+	return s.userWhere(ctx, "WHERE lower(u.username)=lower(?)", clean(name))
 }
 
 func (s *Store) CreateUser(ctx context.Context, u domain.User) (int64, error) {
 	if err := u.Normalize(); err != nil {
 		return 0, err
 	}
-	res, err := s.db.ExecContext(ctx, "INSERT INTO users(username,password_hash,is_admin,active) VALUES(?,?,?,1)", u.Username, u.PasswordHash, u.Admin)
+	var id int64
+	err := s.db.QueryRowContext(ctx, "INSERT INTO users(username,password_hash,is_admin,active) VALUES(?,?,?,TRUE) RETURNING id",
+		u.Username, u.PasswordHash, u.Admin).Scan(&id)
 	if err != nil {
-		return 0, mapErr(err)
+		return 0, s.mapErr(err)
 	}
-	return res.LastInsertId()
+	return id, nil
 }
 
 // changeUser aplica un cambio y lo revierte si dejaría el sistema sin admin.
 func (s *Store) changeUser(ctx context.Context, q string, args ...any) error {
-	return s.tx(ctx, func(tx *sql.Tx) error {
+	return s.tx(ctx, func(tx txn) error {
 		if err := txExec(tx, q, args...); err != nil {
 			return err
 		}
 		var admins int
-		if err := tx.QueryRow("SELECT count(*) FROM users WHERE is_admin=1 AND active=1 AND password_hash<>''").Scan(&admins); err != nil {
+		if err := tx.QueryRow("SELECT count(*) FROM users WHERE is_admin AND active AND password_hash<>''").Scan(&admins); err != nil {
 			return err
 		}
 		if admins == 0 {
@@ -70,7 +72,7 @@ func (s *Store) DeleteUser(ctx context.Context, id int64) error {
 
 // SetPassword cambia la contraseña y cierra todas las sesiones del usuario.
 func (s *Store) SetPassword(ctx context.Context, id int64, hash string) error {
-	return s.tx(ctx, func(tx *sql.Tx) error {
+	return s.tx(ctx, func(tx txn) error {
 		if err := txExec(tx, "UPDATE users SET password_hash=? WHERE id=?", hash, id); err != nil {
 			return err
 		}

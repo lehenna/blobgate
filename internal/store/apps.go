@@ -23,14 +23,14 @@ func (s *Store) Apps(ctx context.Context) ([]domain.App, error) {
 func (s *Store) App(ctx context.Context, slug string) (domain.App, error) {
 	var a domain.App
 	err := s.db.QueryRowContext(ctx, "SELECT "+appCols+appFrom+"WHERE a.slug=?", slug).Scan(appDest(&a)...)
-	return a, mapErr(err)
+	return a, s.mapErr(err)
 }
 
 func (s *Store) CreateApp(ctx context.Context, a domain.App) error {
 	if err := a.Normalize(); err != nil {
 		return err
 	}
-	return s.tx(ctx, func(tx *sql.Tx) error {
+	return s.tx(ctx, func(tx txn) error {
 		if err := checkOverlap(tx, a.BucketID, a.Prefix); err != nil {
 			return err
 		}
@@ -44,7 +44,7 @@ func (s *Store) CreateApp(ctx context.Context, a domain.App) error {
 }
 
 // checkOverlap impide que dos apps compartan espacio en un bucket.
-func checkOverlap(tx *sql.Tx, bucketID int64, prefix string) error {
+func checkOverlap(tx txn, bucketID int64, prefix string) error {
 	rows, err := tx.Query("SELECT prefix FROM apps WHERE bucket_id=?", bucketID)
 	if err != nil {
 		return err

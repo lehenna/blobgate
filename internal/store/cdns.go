@@ -43,7 +43,7 @@ func (s *Store) cdnWhere(ctx context.Context, where string, arg any) (domain.CDN
 	var c domain.CDN
 	err := s.db.QueryRowContext(ctx, "SELECT "+cdnCols+" FROM cdns c WHERE "+where, arg).Scan(cdnDest(&c)...)
 	if err != nil {
-		return c, mapErr(err)
+		return c, s.mapErr(err)
 	}
 	c.Mounts, err = s.mounts(ctx, c.ID)
 	return c, err
@@ -63,13 +63,10 @@ func (s *Store) CreateCDN(ctx context.Context, c domain.CDN) error {
 	if err := c.Normalize(); err != nil {
 		return err
 	}
-	return s.tx(ctx, func(tx *sql.Tx) error {
-		res, err := tx.Exec("INSERT INTO cdns(slug,name,domain,cache,max_age,rate_limit,burst,cors) VALUES(?,?,?,?,?,?,?,?)",
-			c.Slug, c.Name, c.Domain, c.Cache, c.MaxAge, c.RateLimit, c.Burst, c.CORS)
-		if err != nil {
-			return err
-		}
-		id, err := res.LastInsertId()
+	return s.tx(ctx, func(tx txn) error {
+		var id int64
+		err := tx.QueryRow("INSERT INTO cdns(slug,name,domain,cache,max_age,rate_limit,burst,cors) VALUES(?,?,?,?,?,?,?,?) RETURNING id",
+			c.Slug, c.Name, c.Domain, c.Cache, c.MaxAge, c.RateLimit, c.Burst, c.CORS).Scan(&id)
 		if err != nil {
 			return err
 		}
@@ -83,7 +80,7 @@ func (s *Store) UpdateCDN(ctx context.Context, slug string, c domain.CDN) error 
 	if err := c.Normalize(); err != nil {
 		return err
 	}
-	return s.tx(ctx, func(tx *sql.Tx) error {
+	return s.tx(ctx, func(tx txn) error {
 		var id int64
 		if err := tx.QueryRow("SELECT id FROM cdns WHERE slug=?", slug).Scan(&id); err != nil {
 			return err
@@ -99,7 +96,7 @@ func (s *Store) UpdateCDN(ctx context.Context, slug string, c domain.CDN) error 
 	})
 }
 
-func insertMounts(tx *sql.Tx, cdnID int64, mounts []domain.Mount) error {
+func insertMounts(tx txn, cdnID int64, mounts []domain.Mount) error {
 	for _, m := range mounts {
 		var appID int64
 		err := tx.QueryRow("SELECT id FROM apps WHERE slug=?", m.App).Scan(&appID)

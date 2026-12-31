@@ -1,4 +1,4 @@
-// Package store guarda la configuración de Blobgate en SQLite.
+// Package store guarda la configuración de Blobgate en SQLite o PostgreSQL.
 package store
 
 import (
@@ -6,34 +6,22 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 
 	"blobgate/internal/domain"
-
-	"modernc.org/sqlite"
-	sqlite3 "modernc.org/sqlite/lib"
 )
 
 type Store struct {
-	db  *sql.DB
-	dir string
+	sql     *sql.DB
+	db      conn
+	dialect dialect
+	dir     string // solo con SQLite: donde van sus copias
 }
 
-func Open(dir string) (*Store, error) {
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return nil, err
-	}
-	dsn := filepath.ToSlash(filepath.Join(dir, "blobgate.db")) +
-		"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)&_txlock=immediate"
-	db, err := sql.Open("sqlite", dsn)
-	if err != nil {
-		return nil, err
-	}
+func open(db *sql.DB, d dialect, dir string) (*Store, error) {
 	db.SetMaxOpenConns(4)
 	db.SetMaxIdleConns(4)
-	s := &Store{db: db, dir: dir}
+	s := &Store{sql: db, db: conn{db, d.bind}, dialect: d, dir: dir}
 	if err := s.migrate(context.Background()); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("database: %w", err)
@@ -41,13 +29,14 @@ func Open(dir string) (*Store, error) {
 	return s, nil
 }
 
-func (s *Store) Close() error                   { return s.db.Close() }
-func (s *Store) Ping(ctx context.Context) error { return s.db.PingContext(ctx) }
+func (s *Store) Close() error                   { return s.sql.Close() }
+func (s *Store) Ping(ctx context.Context) error { return s.sql.PingContext(ctx) }
 
 func (s *Store) migrate(ctx context.Context) error {
-	return s.tx(ctx, func(tx *sql.Tx) error {
-		var v int
-		if err := tx.QueryRow("PRAGMA user_version").Scan(&v); err != nil {
+	migrations := s.dialect.migrations()
+	return s.tx(ctx, func(tx txn) error {
+		v, err := s.dialect.version(tx)
+		if err != nil {
 			return err
 		}
 		if v > len(migrations) {
@@ -57,7 +46,7 @@ func (s *Store) migrate(ctx context.Context) error {
 			if _, err := tx.Exec(migrations[v]); err != nil {
 				return err
 			}
-			if _, err := tx.Exec(fmt.Sprintf("PRAGMA user_version = %d", v+1)); err != nil {
+			if err := s.dialect.setVersion(tx, v+1); err != nil {
 				return err
 			}
 		}
@@ -65,42 +54,37 @@ func (s *Store) migrate(ctx context.Context) error {
 	})
 }
 
-func (s *Store) tx(ctx context.Context, fn func(*sql.Tx) error) error {
-	tx, err := s.db.BeginTx(ctx, nil)
+func (s *Store) tx(ctx context.Context, fn func(txn) error) error {
+	tx, err := s.sql.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
-	if err := fn(tx); err != nil {
-		return mapErr(err)
+	t := txn{conn{tx, s.dialect.bind}, ctx}
+	if err := s.dialect.lock(t); err != nil {
+		return err
+	}
+	if err := fn(t); err != nil {
+		return s.mapErr(err)
 	}
 	return tx.Commit()
 }
 
-func mapErr(err error) error {
+func (s *Store) mapErr(err error) error {
 	if errors.Is(err, sql.ErrNoRows) {
 		return domain.ErrNotFound
 	}
-	var se *sqlite.Error
-	if errors.As(err, &se) {
-		switch se.Code() {
-		case sqlite3.SQLITE_CONSTRAINT_UNIQUE, sqlite3.SQLITE_CONSTRAINT_PRIMARYKEY:
-			return domain.ErrDuplicate
-		case sqlite3.SQLITE_CONSTRAINT_FOREIGNKEY, sqlite3.SQLITE_CONSTRAINT_TRIGGER:
-			return domain.ErrInUse
-		}
-	}
-	return err
+	return s.dialect.rule(err)
 }
 
 // exec ejecuta una escritura que debe afectar al menos a una fila.
 func (s *Store) exec(ctx context.Context, q string, args ...any) error {
 	res, err := s.db.ExecContext(ctx, q, args...)
-	return mapErr(affected(res, err))
+	return s.mapErr(affected(res, err))
 }
 
 // txExec es exec dentro de una transacción.
-func txExec(tx *sql.Tx, q string, args ...any) error {
+func txExec(tx txn, q string, args ...any) error {
 	res, err := tx.Exec(q, args...)
 	return affected(res, err)
 }

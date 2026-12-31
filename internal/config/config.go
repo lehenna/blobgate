@@ -25,6 +25,7 @@ type Config struct {
 	TLSCert            string
 	TLSKey             string
 	DataDir            string
+	DatabaseURL        string // "" = SQLite en DataDir
 	MasterKey          string
 	AdminPassword      string
 	MaxUploads         int
@@ -44,8 +45,12 @@ func Load(getenv func(string) string) (*Config, error) {
 		CDNAddr:   def("BLOBGATE_CDN_ADDR", "127.0.0.1:2564"),
 		TLSCert:   def("BLOBGATE_TLS_CERT", ""),
 		TLSKey:    def("BLOBGATE_TLS_KEY", ""),
-		DataDir:   def("BLOBGATE_DATA_DIR", "./data"),
 	}
+	db, err := LoadDatabase(getenv)
+	if err != nil {
+		return nil, err
+	}
+	c.DataDir, c.DatabaseURL = db.DataDir, db.URL
 	if c.CDNAddr == "off" {
 		c.CDNAddr = ""
 	}
@@ -62,7 +67,6 @@ func Load(getenv func(string) string) (*Config, error) {
 		}
 		c.PublicURL = u
 	}
-	var err error
 	c.TrustedProxiesList = def("BLOBGATE_TRUSTED_PROXIES", "")
 	if c.TrustedProxies, err = settings.ParseProxies(c.TrustedProxiesList); err != nil {
 		return nil, errors.New("BLOBGATE_TRUSTED_PROXIES must be IPs or CIDR networks separated by commas")
@@ -142,4 +146,30 @@ func isLoopback(addr string) bool {
 	}
 	ip, err := netip.ParseAddr(host)
 	return err == nil && ip.IsLoopback()
+}
+
+// Database dice dónde se guardan los datos. La usan también los comandos que no
+// necesitan el resto de la configuración.
+type Database struct {
+	DataDir string
+	URL     string // PostgreSQL; "" = SQLite en DataDir
+}
+
+func LoadDatabase(getenv func(string) string) (Database, error) {
+	dir := strings.TrimSpace(getenv("BLOBGATE_DATA_DIR"))
+	if dir == "" {
+		dir = "./data"
+	}
+	u, err := secret(getenv, "BLOBGATE_DATABASE_URL")
+	if err != nil {
+		return Database{}, err
+	}
+	if u != "" && !IsPostgresURL(u) {
+		return Database{}, errors.New("BLOBGATE_DATABASE_URL must start with postgres:// or postgresql://")
+	}
+	return Database{DataDir: dir, URL: u}, nil
+}
+
+func IsPostgresURL(u string) bool {
+	return strings.HasPrefix(u, "postgres://") || strings.HasPrefix(u, "postgresql://")
 }

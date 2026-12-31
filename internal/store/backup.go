@@ -10,7 +10,11 @@ import (
 )
 
 // Backup guarda una copia diaria coherente y conserva las `keep` más recientes.
+// Solo con SQLite: las copias de PostgreSQL las hace quien lo administra.
 func (s *Store) Backup(ctx context.Context, now time.Time, keep int) error {
+	if s.dir == "" {
+		return nil
+	}
 	dir := filepath.Join(s.dir, "backups")
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err

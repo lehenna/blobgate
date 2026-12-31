@@ -1,25 +1,24 @@
-package store
+package store_test
 
 import (
 	"blobgate/internal/domain"
 	"context"
 	"errors"
+	"fmt"
 	"path/filepath"
 	"testing"
 	"time"
 
 	"blobgate/internal/access"
+	"blobgate/internal/store"
+	"blobgate/internal/store/storetest"
 )
 
 var ctx = context.Background()
 
-func setup(t *testing.T) *Store {
+func setup(t *testing.T) *store.Store {
 	t.Helper()
-	s, err := Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { s.Close() })
+	s := storetest.Open(t)
 	must(t, s.CreateBucket(ctx, domain.Bucket{Name: "uno", Endpoint: "https://S3.test/", Region: "gra", Bucket: "b1", AccessKey: "k", Secret: []byte("x")}))
 	must(t, s.CreateBucket(ctx, domain.Bucket{Name: "dos", Endpoint: "https://s3.test", Region: "gra", Bucket: "b2", AccessKey: "k", Secret: []byte("x")}))
 	return s
@@ -120,13 +119,95 @@ func TestSessionsEndWithPasswordChange(t *testing.T) {
 }
 
 func TestBackupRestores(t *testing.T) {
-	s := setup(t)
+	dir := t.TempDir()
+	s, err := store.Open(dir)
+	must(t, err)
+	defer s.Close()
 	day := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	for i := range 9 {
 		must(t, s.Backup(ctx, day.AddDate(0, 0, i), 7))
 	}
-	files, _ := filepath.Glob(filepath.Join(s.dir, "backups", "*"))
+	files, _ := filepath.Glob(filepath.Join(dir, "backups", "*"))
 	if len(files) != 7 || filepath.Base(files[0]) != "blobgate-2026-01-03.db" {
 		t.Fatal(files)
+	}
+}
+
+// copy comprueba que todo llega y que la numeración sigue donde iba.
+func copyAll(t *testing.T, from, to *store.Store) {
+	t.Helper()
+	admin, err := from.CreateUser(ctx, domain.User{Username: "admin", PasswordHash: "h", Admin: true})
+	must(t, err)
+	must(t, from.CreateApp(ctx, domain.App{Slug: "a", BucketID: 1, Prefix: "a"}))
+	app, err := from.App(ctx, "a")
+	must(t, err)
+	must(t, from.SetGrant(ctx, admin, app.ID, access.Perm{Read: true}, false))
+	must(t, from.CreateToken(ctx, admin, "ci", "h1", 0))
+	must(t, from.CreateCDN(ctx, domain.CDN{Slug: "web", Cache: domain.CacheTTL, MaxAge: 60, Mounts: []domain.Mount{{Path: "", App: "a"}}}))
+	must(t, from.SetMeta(ctx, "key_check", []byte{0, 1, 2}))
+
+	must(t, from.CopyTo(ctx, to))
+
+	u, err := to.UserByName(ctx, "ADMIN")
+	must(t, err)
+	if !u.Admin || !u.Active || u.ID != admin {
+		t.Fatal(u)
+	}
+	got, err := to.App(ctx, "a")
+	must(t, err)
+	if got != app {
+		t.Fatal(got, app)
+	}
+	_, err = to.UserByToken(ctx, "h1")
+	must(t, err)
+	cdn, err := to.CDNBySlug(ctx, "web")
+	must(t, err)
+	if len(cdn.Mounts) != 1 {
+		t.Fatal(cdn)
+	}
+	if v, err := to.Meta(ctx, "key_check"); err != nil || len(v) != 3 {
+		t.Fatal(v, err)
+	}
+	next, err := to.CreateUser(ctx, domain.User{Username: "nueva"})
+	must(t, err)
+	if next <= admin {
+		t.Fatal("la numeración no siguió", next)
+	}
+	want(t, from.CopyTo(ctx, to), store.ErrNotEmpty)
+}
+
+func TestCopyBetweenSQLite(t *testing.T) {
+	to, err := store.Open(t.TempDir())
+	must(t, err)
+	defer to.Close()
+	copyAll(t, setup(t), to)
+}
+
+func TestCopyToPostgres(t *testing.T) {
+	to, err := store.OpenPostgres(storetest.Postgres(t))
+	must(t, err)
+	defer to.Close()
+	copyAll(t, setup(t), to)
+}
+
+// Las reglas leen antes de escribir: dos a la vez no pueden pasar las dos.
+func TestRulesHoldUnderConcurrency(t *testing.T) {
+	s := setup(t)
+	errs := make(chan error)
+	for i := range 8 {
+		go func() {
+			errs <- s.CreateApp(ctx, domain.App{Slug: fmt.Sprintf("a%d", i), BucketID: 1, Prefix: "mismo"})
+		}()
+	}
+	created := 0
+	for range 8 {
+		if err := <-errs; err == nil {
+			created++
+		} else {
+			want(t, err, domain.ErrOverlap)
+		}
+	}
+	if created != 1 {
+		t.Fatal("apps con el mismo prefijo:", created)
 	}
 }

@@ -4,16 +4,12 @@ import (
 	"context"
 	"testing"
 
-	"blobgate/internal/store"
+	"blobgate/internal/store/storetest"
 )
 
 func TestService(t *testing.T) {
 	ctx := context.Background()
-	st, err := store.Open(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer st.Close()
+	st := storetest.Open(t)
 	defaults := Values{CDN: true, MaxUploads: 16, TrustedProxies: "10.0.0.0/8"}
 	open := func() *Service {
 		s, err := New(ctx, st, defaults)
