@@ -1,9 +1,8 @@
-import { Form, PreferencesPanel } from '@lehenna/react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import type { Token, User } from '../lib/types';
 import { useAction } from '../lib/useAction';
-import { Button, FormError, PageHeader, PasswordInput, Query, Section } from '../ui';
+import { Button, FormError, PageHeader, PasswordInput, Query, Section, Form, PreferencesPanel } from '../ui';
 import { Tokens } from './Tokens';
 
 const queryKey = ['account', 'tokens'];

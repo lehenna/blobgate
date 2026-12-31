@@ -16,7 +16,7 @@ These rules apply to every change, by a person or an agent. Read [docs/developme
 
 - Search before writing. If the logic exists, use it; if it almost fits, generalize it.
 - A second copy is a bug: extract it before committing.
-- What another project could use too belongs in [Sillar](https://github.com/lehenna/sillar), installed from npm as `@lehenna/*`. Fix its problems there and publish a version; do not patch or copy them here.
+- What another project could use too belongs in [Sillar UI](https://github.com/lehenna/sillarui), installed from npm as `@sillarui/*`. Fix its problems there and publish a version; do not patch or copy them here.
 - Shared places: `internal/domain` (entities and validation), `internal/access` (permissions and paths), `internal/httpx` (HTTP replies and file transfers), `web/src/ui` (primitives, built on Sillar), `web/src/lib` (helpers and hooks), `web/src/theme.css` (colors and fonts, shared with the website).
 
 ### Early returns and negated guards
@@ -58,7 +58,16 @@ Every change is designed to be fast, not fixed later.
 
 Identifiers, documentation and interface texts are in English. Code comments are in Spanish and explain why, not what.
 
+## Theme
+
+- **Concept:** a gatehouse that guards your files. **Motif:** a row of small arches under titles. **Palette:** petrol and saffron.
+- The logo (`web/public/favicon.svg`) and the illustration (`web/src/ui/gate.svg`) are single files shared by the panel, the website and the README.
+- Sections keep their usual names (Users, Buckets, CDN): a themed name only if it replaces one without losing meaning, and never one that makes the navigation grow.
+- The theme never changes the wording of errors, confirmations or security messages.
+
 ## UI and UX
+
+- **Library:** Sillar UI (`@sillarui/*`), imported only from `web/src/ui`; a test checks it.
 
 - **Easier than a field:** before an input or a select, look for a control that explains itself (segmented choice, option cards, stepper with unit, switch row, chips). Show dependent fields only when they apply and one save bar only while something changed.
 - **No native control that cannot be fully styled:** no `<select>`, date, time, color or number inputs, `<progress>`, `<meter>`, `title` tooltips or browser validation bubbles.

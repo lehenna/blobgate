@@ -1,4 +1,3 @@
-import { Combobox } from '@lehenna/react';
 import { useQuery } from '@tanstack/react-query';
 import { UserPlus } from 'lucide-react';
 import { useState } from 'react';
@@ -7,7 +6,7 @@ import { api, enc } from '../../lib/api';
 import { useUsers } from '../../lib/queries';
 import { noPerm, type App, type AppAccess, type Perm } from '../../lib/types';
 import { useAction } from '../../lib/useAction';
-import { Button, List, Modal, ModalForm, Query, Section, Switch } from '../../ui';
+import { Button, List, Modal, ModalForm, Query, Section, Switch, Combobox } from '../../ui';
 import { permLabels, PermRow, useSavePerm } from '../permissions';
 import { UserBadges } from '../users/UserBadges';
 
