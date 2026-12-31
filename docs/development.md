@@ -45,6 +45,7 @@ A change to the panel API also needs its route in `web/src/demo/server/`, and it
 ```sh
 go vet ./...
 go test ./...                    # -short skips the 1 GiB upload
+# The same tests on PostgreSQL: set BLOBGATE_TEST_DATABASE_URL to an empty test database.
 pnpm --dir web build             # checks types and builds the panel
 pnpm --dir web test              # the demo answers like the service
 pnpm --dir site build            # project page and demo
@@ -70,7 +71,7 @@ The first time, check on GitHub that the `blobgate` package is public: **Package
 | `internal/domain` | Entities and their rules |
 | `internal/fault` | Errors the person can fix |
 | `internal/config` | Environment variables |
-| `internal/store` | SQLite: queries, migrations and backups |
+| `internal/store` | SQLite and PostgreSQL: queries, migrations, copy between them and SQLite backups |
 | `internal/auth` | Passwords, tokens, encryption and sign-in limits |
 | `internal/access` | Permissions and mapping of paths to S3 keys |
 | `internal/objects` | S3 operations |

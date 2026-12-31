@@ -26,10 +26,11 @@ case $a in
 "secret inspect"*|"volume inspect"*|"network inspect"*|"service inspect"*|"container inspect"*) [ -f "$FD/$1/$3" ] ;;
 "build"*) [ ! -f "$FD/failbuild" ] ;;
 "tag "*) ;;
-"stack deploy"*) env | grep -E '^(NETWORK|BIND|NODE|BLOBGATE_)' | sort >"$FD/env"; mk service blobgate_blobgate; mk volume blobgate_data; [ ! -f "$FD/failstart" ] ;;
+"stack deploy"*) env | grep -E '^(DATABASE_SECRET|NETWORK|BIND|NODE|BLOBGATE_)' | sort >"$FD/env"; mk service blobgate_blobgate; mk volume blobgate_data; [ ! -f "$FD/failstart" ] ;;
 "stack rm"*) off service blobgate_blobgate ;;
 "compose "*" up -d") cp .env "$FD/env"; mk container blobgate; mk volume blobgate_data ;;
-"run "*) env | grep -E '^(NETWORK|BIND|NODE|BLOBGATE_)' | sort >"$FD/env"; mk container blobgate; mk volume blobgate_data ;;
+"run --rm "*migrate) [ ! -f "$FD/failcopy" ] ;;
+"run "*) env | grep -E '^(DATABASE_SECRET|NETWORK|BIND|NODE|BLOBGATE_)' | sort >"$FD/env"; mk container blobgate; mk volume blobgate_data ;;
 "stop "*) ;;
 "rm "*) off container "$2" ;;
 "ps -q"*swarm*) [ ! -f "$FD/service/blobgate_blobgate" ] || echo c1 ;;
@@ -68,58 +69,68 @@ O() { echo "$W/$n/out"; }
 key() { sed -n "s/^BLOBGATE_MASTER_KEY='\(.*\)'/\1/p" "$P/.env"; }
 M='active true node1'; I='inactive false '
 
-new swarm "$M"; run '1\nhttps://blob.ejemplo.com/\n\n\n\ny\n'
+new swarm "$M"; run '1\nhttps://blob.ejemplo.com/\n\n\n\n\ny\n'
 is $rc 0 rc; has "$P/.env" "MODE='swarm'"; no "$P/.env" MASTER_KEY; has "$FD/env" NETWORK=proxy_net; has "$FD/env" NODE=node1; has "$FD/env" BLOBGATE_PUBLIC_URL=https://blob.ejemplo.com; has "$FD/env" 'BLOBGATE_TRUSTED_PROXIES=10.0.1.0/24,fd00::/64'; has "$FD/log" 'stack deploy --resolve-image never -c deploy/swarm.yml blobgate'
 K=$(cat "$FD/secret/blobgate_master_key"); A=$(cat "$FD/secret/blobgate_admin_password")
 is ${#K} 44 'largo clave'; is ${#A} 24 'largo pass'; has "$(O)" "$K"; has "$(O)" "$A"; no "$FD/log" "$K"; no "$FD/log" "$A"
 run '1\n'; is $rc 0 'rc actualizar'; is "$(cat "$FD/secret/blobgate_master_key")" "$K" 'clave intacta'; no "$(O)" "$K"
-run "2\n2\n1\n3\n\n\n\n\n$K\ny\n"; is $rc 0 'rc swarm->docker'; has "$FD/log" 'stack rm blobgate'; has "$P/.env" "MODE='docker'"; is "$(key)" "$K" clave; has "$FD/log" '-p 100.90.1.2:2562:2562 -p 100.90.1.2:2563:2563'
+run "2\n2\n1\n3\n\n\n\n\n\n$K\ny\n"; is $rc 0 'rc swarm->docker'; has "$FD/log" 'stack rm blobgate'; has "$P/.env" "MODE='docker'"; is "$(key)" "$K" clave; has "$FD/log" '-p 100.90.1.2:2562:2562 -p 100.90.1.2:2563:2563'
 run '3\ny\n'; is $rc 0 'rc desinstalar'; [ -f "$FD/volume/blobgate_data" ] || bad 'borró datos'; [ ! -f "$FD/container/blobgate" ] || bad 'sigue el contenedor'
 run '1\n'; is $rc 0 'rc reinstalar'; has "$(O)" 'Install it again'
 
-new compose "$I" compose; run '2\n2\n4\n\n\n9090\n9090\n9090\n9091\ncorta\ncontraseña segura $x\nmal\ncontraseña segura $x\ncontraseña segura $x\ny\n'
+new compose "$I" compose; run '2\n2\n4\n\n\n9090\n9090\n9090\n9091\n\ncorta\ncontraseña segura $x\nmal\ncontraseña segura $x\ncontraseña segura $x\ny\n'
 is $rc 0 rc; has "$P/.env" "MODE='compose'"; has "$P/.env" "BIND='192.168.1.10'"; has "$P/.env" "BLOBGATE_PUBLIC_URL='http://192.168.1.10:9090'"; has "$FD/env" "BLOBGATE_ADMIN_PASSWORD='contraseña segura \$x'"; has "$P/.env" "BLOBGATE_ADMIN_PASSWORD=''"; has "$FD/log" 'compose --env-file .env -p blobgate -f deploy/compose.yml -f deploy/compose.panel-port.yml -f deploy/compose.api-port.yml up -d'; has "$P/.env" "BLOBGATE_TRUSTED_PROXIES=''"; has "$FD/log" 'network create blobgate'
-K=$(key); echo "$M" >"$FD/info"; run '2\n1\nblob.ejemplo.com\n\n\ny\n'; is $rc 0 'rc compose->swarm'; is "$(cat "$FD/secret/blobgate_master_key")" "$K" 'clave migrada'; has "$(O)" "$K"
+K=$(key); echo "$M" >"$FD/info"; run '2\n1\nblob.ejemplo.com\n\n\n\ny\n'; is $rc 0 'rc compose->swarm'; is "$(cat "$FD/secret/blobgate_master_key")" "$K" 'clave migrada'; has "$(O)" "$K"
 
-new npm "$I" compose; run '1\nmal dominio\nsolo\nblob.ejemplo.com\n\n\n\ny\n'
+new npm "$I" compose; run '1\nmal dominio\nsolo\nblob.ejemplo.com\n\n\n\n\ny\n'
 is $rc 0 rc; has "$P/.env" "NETWORK='npm_default'"; has "$P/.env" "BIND=''"; no "$FD/log" -port.yml; has "$P/.env" 'https://blob.ejemplo.com'
-new hostproxy "$M" compose; run '1\nblob.ejemplo.com\n4\n\nn\n\n\n\ny\n'
+new hostproxy "$M" compose; run '1\nblob.ejemplo.com\n4\n\nn\n\n\n\n\ny\n'
 is $rc 0 rc; has "$P/.env" "BIND='127.0.0.1'"; has "$P/.env" "MODE='compose'"; has "$P/.env" 'https://blob.ejemplo.com'; has "$P/.env" "10.0.1.0/24"
-new local "$I"; run '3\n4\n\nn\n\n\n\ny\n'
+new local "$I"; run '3\n4\n\nn\n\n\n\n\ny\n'
 is $rc 0 rc; has "$P/.env" "MODE='docker'"; has "$FD/log" 'run -d --name blobgate'; has "$FD/env" BLOBGATE_PUBLIC_URL=http://127.0.0.1:2562; no "$FD/log" "$(key)"
-new publica "$I" compose; run '2\n3\n999.1.1.1\n203.0.113.9\nn\n203.0.113.9\ny\n4\n\n\n\n\n\ny\n'; is $rc 0 rc; has "$P/.env" "BIND='203.0.113.9'"
-new tailscale "$M" compose; run '2\n1\n\n\n\n\n\n\ny\n'
+new publica "$I" compose; run '2\n3\n999.1.1.1\n203.0.113.9\nn\n203.0.113.9\ny\n4\n\n\n\n\n\n\ny\n'; is $rc 0 rc; has "$P/.env" "BIND='203.0.113.9'"
+new tailscale "$M" compose; run '2\n1\n\n\n\n\n\n\n\ny\n'
 is $rc 0 rc; has "$P/.env" "MODE='compose'"; has "$P/.env" "NETWORK='proxy_net'"; has "$P/.env" "OPEN_API='no'"; has "$P/.env" "BIND='100.90.1.2'"; has "$P/.env" "BLOBGATE_TRUSTED_PROXIES=''"; has "$FD/log" 'compose.panel-port.yml up'; no "$FD/log" api-port; no "$FD/log" 'network create'; has "$(O)" 'http://blobgate:2563'; no "$(O)" '100.90.1.2:2563'
 run '1\n'; is $rc 0 'rc actualizar'; no "$FD/log" api-port
-new tailscalerun "$M"; run '2\n1\n\ny\n\n\n\n\n\ny\n'; is $rc 0 rc; has "$FD/log" '--network proxy_net -p 100.90.1.2:2562:2562 -p 100.90.1.2:2563:2563'
-new noattach "$M"; : >"$FD/noattach"; run '2\n1\n1\n\n\n\n\n\ny\n'; is $rc 0 rc; has "$(O)" 'portainer_net proxy_net'; has "$FD/log" 'network create --driver overlay --attachable blobgate_net'; no "$FD/log" ':2563:2563'
-new worker 'active false n2' compose; run '3\n4\n\nn\n\n\n\ny\n'; is $rc 0 rc; has "$(O)" worker
-new cancela "$M"; run '1\nblob.ejemplo.com\n\n\n\nn\n'; is $rc 1 rc; [ ! -f "$P/.env" ] || bad 'dejó .env'; no "$FD/log" build; no "$FD/log" create
+new tailscalerun "$M"; run '2\n1\n\ny\n\n\n\n\n\n\ny\n'; is $rc 0 rc; has "$FD/log" '--network proxy_net -p 100.90.1.2:2562:2562 -p 100.90.1.2:2563:2563'
+new noattach "$M"; : >"$FD/noattach"; run '2\n1\n1\n\n\n\n\n\n\ny\n'; is $rc 0 rc; has "$(O)" 'portainer_net proxy_net'; has "$FD/log" 'network create --driver overlay --attachable blobgate_net'; no "$FD/log" ':2563:2563'
+new worker 'active false n2' compose; run '3\n4\n\nn\n\n\n\n\ny\n'; is $rc 0 rc; has "$(O)" worker
+new cancela "$M"; run '1\nblob.ejemplo.com\n\n\n\n\nn\n'; is $rc 1 rc; [ ! -f "$P/.env" ] || bad 'dejó .env'; no "$FD/log" build; no "$FD/log" create
 new eof "$M"; run '1\n'; is $rc 1 rc
-new failbuild "$M"; : >"$FD/failbuild"; run '1\nblob.ejemplo.com\n\n\n\ny\n'; is $rc 1 rc; no "$FD/log" 'secret create'
-new failstart "$M"; : >"$FD/failstart"; run '1\nblob.ejemplo.com\n\n\n\ny\n'; [ $rc -ne 0 ] || bad 'rc 0'; has "$(O)" "$(cat "$FD/secret/blobgate_master_key")"
-new enfermo "$I" compose; : >"$FD/unhealthy"; run '3\n4\n\nn\n\n\n\ny\n'; is $rc 1 rc; has "$(O)" 'registro simulado'; is "$(grep -c 'Master key: save it' "$(O)")" 1 'clave una vez'; no "$P/.env" "ADMIN_PASSWORD=''"; mv "$FD/unhealthy" "$FD/sano"; run '1\n'; is $rc 0 'rc reintento'; has "$P/.env" "ADMIN_PASSWORD=''"
-new swarmenfermo "$M"; : >"$FD/unhealthy"; run '1\nblob.ejemplo.com\n\n\n\ny\n'; is $rc 1 rc; has "$(O)" 'Not responding'; no "$(O)" 'is running'; mv "$FD/unhealthy" "$FD/sano"; run '1\n'; is $rc 0 'rc reintento'
-new ajeno "$I" compose; mkdir "$FD/container"; : >"$FD/container/blobgate"; run '3\n4\n\nn\n\n\n\ny\n'; is $rc 1 rc; [ -f "$FD/container/blobgate" ] || bad 'borró ajeno'
+new failbuild "$M"; : >"$FD/failbuild"; run '1\nblob.ejemplo.com\n\n\n\n\ny\n'; is $rc 1 rc; no "$FD/log" 'secret create'
+new failstart "$M"; : >"$FD/failstart"; run '1\nblob.ejemplo.com\n\n\n\n\ny\n'; [ $rc -ne 0 ] || bad 'rc 0'; has "$(O)" "$(cat "$FD/secret/blobgate_master_key")"
+new enfermo "$I" compose; : >"$FD/unhealthy"; run '3\n4\n\nn\n\n\n\n\ny\n'; is $rc 1 rc; has "$(O)" 'registro simulado'; is "$(grep -c 'Master key: save it' "$(O)")" 1 'clave una vez'; no "$P/.env" "ADMIN_PASSWORD=''"; mv "$FD/unhealthy" "$FD/sano"; run '1\n'; is $rc 0 'rc reintento'; has "$P/.env" "ADMIN_PASSWORD=''"
+new swarmenfermo "$M"; : >"$FD/unhealthy"; run '1\nblob.ejemplo.com\n\n\n\n\ny\n'; is $rc 1 rc; has "$(O)" 'Not responding'; no "$(O)" 'is running'; mv "$FD/unhealthy" "$FD/sano"; run '1\n'; is $rc 0 'rc reintento'
+new ajeno "$I" compose; mkdir "$FD/container"; : >"$FD/container/blobgate"; run '3\n4\n\nn\n\n\n\n\ny\n'; is $rc 1 rc; [ -f "$FD/container/blobgate" ] || bad 'borró ajeno'
 new stackajeno "$M"; mkdir "$FD/service"; : >"$FD/service/blobgate_blobgate"; run ''; is $rc 1 rc
-new datos "$I" compose; mkdir "$FD/volume"; : >"$FD/volume/blobgate_data"; run '3\n4\n\nn\n\n\ncorta\n0123456789012345678901234567890123456789\ny\n'; is $rc 0 rc; is "$(key)" 0123456789012345678901234567890123456789 clave
-new manual "$I" compose; echo 'BLOBGATE_MASTER_KEY=abcdefghijklmnopqrstuvwxyz0123456789' >"$P/.env"; run '3\n4\n\nn\n\n\n\ny\n'; is $rc 0 rc; is "$(key)" abcdefghijklmnopqrstuvwxyz0123456789 clave; [ -f "$P/.env.bak" ] || bad 'sin copia'
-new curl "$M"; echo v1.2.3 >"$FD/latest"; remote '1\nblob.ejemplo.com\n\n\n\ny\n'
+new datos "$I" compose; mkdir "$FD/volume"; : >"$FD/volume/blobgate_data"; run '3\n4\n\nn\n\n\n\ncorta\n0123456789012345678901234567890123456789\ny\n'; is $rc 0 rc; is "$(key)" 0123456789012345678901234567890123456789 clave
+new manual "$I" compose; echo 'BLOBGATE_MASTER_KEY=abcdefghijklmnopqrstuvwxyz0123456789' >"$P/.env"; run '3\n4\n\nn\n\n\n\n\ny\n'; is $rc 0 rc; is "$(key)" abcdefghijklmnopqrstuvwxyz0123456789 clave; [ -f "$P/.env.bak" ] || bad 'sin copia'
+new curl "$M"; echo v1.2.3 >"$FD/latest"; remote '1\nblob.ejemplo.com\n\n\n\n\ny\n'
 is $rc 0 rc; has "$FD/log" 'pull ghcr.io/lehenna/blobgate:1.2.3'; no "$FD/log" 'build'; has "$FD/env" BLOBGATE_IMAGE=ghcr.io/lehenna/blobgate:1.2.3; has "$P/.env" "MODE='swarm'"; is "$(cat "$P/VERSION")" 1.2.3 version; has "$(O)" "sh $P/install.sh"; [ ! -f "$P/Dockerfile" ] || bad 'copió el código'
 echo v1.3.0 >"$FD/latest"; run '1\n'; is $rc 0 'rc actualizar'; has "$(O)" 'Update to version 1.3.0'; has "$FD/env" BLOBGATE_IMAGE=ghcr.io/lehenna/blobgate:1.3.0; is "$(find "$P" -name '*.new' | wc -l | tr -d ' ')" 0 temporales
 mv "$FD/latest" "$FD/offline"; run '1\n'; is $rc 0 'rc sin conexión'; has "$(O)" 'continuing with the one already'; has "$FD/env" blobgate:1.3.0
-new curlfijo "$I" compose; export BLOBGATE_VERSION=0.9.0; remote '3\n4\n\nn\n\n\n\ny\n'; unset BLOBGATE_VERSION; is $rc 0 rc; has "$FD/log" 'pull ghcr.io/lehenna/blobgate:0.9.0'
-new curlbuild "$I" compose; echo v1.2.3 >"$FD/latest"; : >"$FD/failpull"; remote '3\n4\n\nn\n\n\n\ny\n'; is $rc 0 rc; has "$FD/log" 'build -t ghcr.io/lehenna/blobgate:1.2.3 --build-arg VERSION=1.2.3 https://github.com/lehenna/blobgate.git#v1.2.3'
+new curlfijo "$I" compose; export BLOBGATE_VERSION=0.9.0; remote '3\n4\n\nn\n\n\n\n\ny\n'; unset BLOBGATE_VERSION; is $rc 0 rc; has "$FD/log" 'pull ghcr.io/lehenna/blobgate:0.9.0'
+new curlbuild "$I" compose; echo v1.2.3 >"$FD/latest"; : >"$FD/failpull"; remote '3\n4\n\nn\n\n\n\n\ny\n'; is $rc 0 rc; has "$FD/log" 'build -t ghcr.io/lehenna/blobgate:1.2.3 --build-arg VERSION=1.2.3 https://github.com/lehenna/blobgate.git#v1.2.3'
 new curlnada "$I"; remote ''; is $rc 1 rc; has "$(O)" 'No published version'
 new nodocker "$I"; : >"$FD/nodocker"; remote ''; is $rc 1 rc; has "$(O)" sudo; [ ! -d "$P" ] || bad 'creó la carpeta'
-new nodo "$M"; run '1\nblob.ejemplo.com\n\n\n\ny\n'; echo 'active true node2' >"$FD/info"; run '1\n'; is $rc 1 rc; has "$(O)" 'another Swarm node'
+new nodo "$M"; run '1\nblob.ejemplo.com\n\n\n\n\ny\n'; echo 'active true node2' >"$FD/info"; run '1\n'; is $rc 1 rc; has "$(O)" 'another Swarm node'
 # CDN: activo por defecto, abierto en el servidor solo si toca, y se puede quitar.
-new cdn "$I" compose; run '3\n4\n\n\n\n\n\n\ny\n'; is $rc 0 rc; has "$P/.env" "BLOBGATE_CDN_ADDR='0.0.0.0:2564'"; has "$P/.env" "OPEN_CDN='yes'"; has "$FD/log" 'compose.cdn-port.yml up -d'; has "$(O)" 'http://127.0.0.1:2564'
-run '2\n3\n4\nn\n\n\ny\n'; is $rc 0 'rc desactivar'; has "$P/.env" "BLOBGATE_CDN_ADDR='off'"; has "$P/.env" "OPEN_CDN='no'"; no "$(O)" 'http://blobgate:2564'
+new cdn "$I" compose; run '3\n4\n\n\n\n\n\n\n\ny\n'; is $rc 0 rc; has "$P/.env" "BLOBGATE_CDN_ADDR='0.0.0.0:2564'"; has "$P/.env" "OPEN_CDN='yes'"; has "$FD/log" 'compose.cdn-port.yml up -d'; has "$(O)" 'http://127.0.0.1:2564'
+run '2\n3\n4\nn\n\n\n\ny\n'; is $rc 0 'rc desactivar'; has "$P/.env" "BLOBGATE_CDN_ADDR='off'"; has "$P/.env" "OPEN_CDN='no'"; no "$(O)" 'http://blobgate:2564'
 : >"$FD/log"; run '1\n'; is $rc 0 'rc actualizar'; has "$P/.env" "BLOBGATE_CDN_ADDR='off'"; no "$FD/log" cdn-port
-new cdnrun "$I"; run '3\n4\n\n\n\n9090\n9090\n9091\n\ny\n'; is $rc 0 rc; has "$FD/log" '-p 127.0.0.1:2562:2562 -p 127.0.0.1:9090:2563 -p 127.0.0.1:9091:2564'; has "$(O)" 'ports must be different'; has "$FD/env" BLOBGATE_CDN_ADDR=0.0.0.0:2564
-new cdnprivado "$I" compose; run '2\n1\n4\n\n\n\n\n\ny\n'; is $rc 0 rc; has "$P/.env" "OPEN_CDN='no'"; no "$FD/log" cdn-port; has "$(O)" 'http://blobgate:2564'
-new cdnantes "$I" compose; run '3\n4\n\nn\n\n\n\ny\n'; sed -i.bak '/CDN/d' "$P/.env"; : >"$FD/log"; run '1\n'; is $rc 0 'rc instalación anterior'; has "$P/.env" "BLOBGATE_CDN_ADDR='0.0.0.0:2564'"; no "$FD/log" cdn-port
+new cdnrun "$I"; run '3\n4\n\n\n\n9090\n9090\n9091\n\n\ny\n'; is $rc 0 rc; has "$FD/log" '-p 127.0.0.1:2562:2562 -p 127.0.0.1:9090:2563 -p 127.0.0.1:9091:2564'; has "$(O)" 'ports must be different'; has "$FD/env" BLOBGATE_CDN_ADDR=0.0.0.0:2564
+new cdnprivado "$I" compose; run '2\n1\n4\n\n\n\n\n\n\ny\n'; is $rc 0 rc; has "$P/.env" "OPEN_CDN='no'"; no "$FD/log" cdn-port; has "$(O)" 'http://blobgate:2564'
+new cdnantes "$I" compose; run '3\n4\n\nn\n\n\n\n\ny\n'; sed -i.bak '/CDN/d' "$P/.env"; : >"$FD/log"; run '1\n'; is $rc 0 'rc instalación anterior'; has "$P/.env" "BLOBGATE_CDN_ADDR='0.0.0.0:2564'"; no "$FD/log" cdn-port
+# PostgreSQL propio: la dirección, con contraseña, no queda en .env de Swarm ni en el registro.
+U='postgres://app:secreta@db:5432/blobgate'
+new pg "$M"; run "1\nblob.ejemplo.com\n\n\n2\n$U\nn\n\ny\n"; is $rc 0 rc; has "$P/.env" "DATABASE='postgres'"; no "$P/.env" secreta; no "$FD/log" secreta; has "$FD/log" '-c deploy/swarm.yml -c deploy/swarm.postgres.yml blobgate'; has "$FD/env" DATABASE_SECRET=blobgate_database_url_
+run '1\n'; is $rc 0 'rc actualizar'; has "$FD/log" 'swarm.postgres.yml'
+new pgcopia "$I" compose; run '3\n4\n\nn\n\n\n\n\ny\n'; : >"$FD/log"
+export BLOBGATE_DATABASE_URL="$U"; run '2\n3\n4\nn\n\n\n\ny\n\ny\n'; unset BLOBGATE_DATABASE_URL
+is $rc 0 'rc a postgres'; has "$FD/log" 'run --rm --network blobgate -v blobgate_data:/data -e BLOBGATE_MIGRATE_TO'; has "$P/.env" "BLOBGATE_DATABASE_URL='$U'"; no "$FD/log" secreta
+new pgfalla "$I" compose; run '3\n4\n\nn\n\n\n\n\ny\n'; : >"$FD/failcopy"
+export BLOBGATE_DATABASE_URL="$U"; run '2\n3\n4\nn\n\n\n\ny\n\ny\n'; unset BLOBGATE_DATABASE_URL
+is $rc 1 'rc copia fallida'; has "$P/.env" "DATABASE='sqlite'"; has "$(O)" 'nothing was changed'
 if [ $fails -gt 0 ]; then echo "[$SH] $fails fallos. Detalles en $W"; exit 1; fi
 rm -r "${W:?}"
 echo "[$SH] instalador correcto"

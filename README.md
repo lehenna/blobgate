@@ -10,7 +10,7 @@ A gate between your applications and your S3 storage. Each app stores its files 
 - **Web panel** for apps, files, users, permissions, tokens, buckets and CDNs.
 - **Public CDN**: publish the folders you choose, with cache and request limits.
 - **Any S3:** OVHcloud, AWS, MinIO and other compatible providers. You can combine several buckets.
-- **Lightweight:** a single Go process with SQLite. Files stream through without being stored on the server.
+- **Lightweight:** a single Go process with SQLite, or your own [PostgreSQL](docs/database.md). Files stream through without being stored on the server.
 
 ## Install
 
@@ -78,7 +78,7 @@ curl -H "Authorization: Bearer $BLOBGATE_TOKEN" \
 
 ## Limits
 
-- A single replica, because it uses SQLite.
+- A single replica, even with PostgreSQL.
 - It is not an S3 server: applications use its REST API, not an S3 SDK.
 - No presigned URLs, quotas, versioning or two-factor authentication.
 

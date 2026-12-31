@@ -13,11 +13,12 @@ The installer writes these values to `.env`. To change them, run `install.sh` in
 | `BLOBGATE_MAX_UPLOADS` | `16` | Simultaneous uploads. Each one normally uses 8 MiB of memory |
 | `BLOBGATE_PANEL_ADDR` | `127.0.0.1:2562` | Where the panel listens |
 | `BLOBGATE_API_ADDR` | `127.0.0.1:2563` | Where the API listens |
-| `BLOBGATE_DATA_DIR` | `./data` | Database and backups |
+| `BLOBGATE_DATA_DIR` | `./data` | SQLite database and its backups |
+| `BLOBGATE_DATABASE_URL` | none | `postgres://...` to use [your own PostgreSQL](database.md) instead of SQLite |
 | `BLOBGATE_CDN_ADDR` | `127.0.0.1:2564`, `0.0.0.0:2564` in Docker | Where the [CDN](cdn.md) listens. `off` closes it |
 | `BLOBGATE_TLS_CERT`, `BLOBGATE_TLS_KEY` | | Certificate and key to serve HTTPS without a proxy, on every port |
 
-`BLOBGATE_MASTER_KEY` and `BLOBGATE_ADMIN_PASSWORD` also accept a `_FILE` variant with the path of a file. Docker and systemd secrets use it.
+`BLOBGATE_MASTER_KEY`, `BLOBGATE_ADMIN_PASSWORD` and `BLOBGATE_DATABASE_URL` also accept a `_FILE` variant with the path of a file. Docker and systemd secrets use it.
 
 The Docker image listens on `0.0.0.0` and stores its data in `/data`. The published ports decide what is open to the outside.
 
@@ -33,6 +34,8 @@ Used by `install.sh` and the files in `deploy/`.
 | `PANEL_PORT`, `API_PORT`, `CDN_PORT` | Ports on the server |
 | `OPEN_API` | `no` if the API stays inside the Docker network |
 | `NODE` | ID of the Swarm node that holds the data |
+| `DATABASE` | `sqlite` or `postgres`. Written by the installer |
+| `DATABASE_SECRET` | In Swarm, the secret that holds the database URL |
 | `BLOBGATE_IMAGE` | Image to deploy |
 
 ## Which network to use

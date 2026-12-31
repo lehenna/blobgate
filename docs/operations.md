@@ -20,7 +20,7 @@ docker exec $(docker ps -qf name=blobgate) /blobgate reset-password admin
 
 ## Backups
 
-Blobgate saves a daily copy of its database in the `backups` folder of the `blobgate_data` volume and keeps the last 7. **It does not copy the files in the bucket.**
+Blobgate saves a daily copy of its database in the `backups` folder of the `blobgate_data` volume and keeps the last 7. **It does not copy the files in the bucket.** With [PostgreSQL](database.md), back up that database instead: Blobgate makes no copies of it.
 
 To recover from losing the server you need, stored elsewhere:
 
@@ -79,6 +79,6 @@ The files in your buckets are not touched.
 
 ## Good to know
 
-- **A single replica.** Two processes must not open the same database.
+- **A single replica.** Part of the state lives in memory, and two processes must not open the same SQLite file.
 - **Deleting an app does not delete its files.** Another app with the same bucket and prefix would see them again.
 - In Swarm, the database lives on one node. Always run the installer on that server.

@@ -33,7 +33,7 @@ services:
     read_only: true
     cap_drop: [ALL]
     deploy:
-      replicas: 1 # SQLite: never more than one
+      replicas: 1 # never more than one: part of its state lives in memory
       placement:
         # The image and the data are on a single node.
         constraints: ["node.id == ${NODE:?set the node ID}"]

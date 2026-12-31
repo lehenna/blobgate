@@ -1,0 +1,18 @@
+# Added to swarm.yml when Blobgate keeps its data in your own PostgreSQL. The
+# connection URL carries a password, so it is stored as a Docker secret.
+version: "3.8"
+
+services:
+  blobgate:
+    environment:
+      BLOBGATE_DATABASE_URL_FILE: /run/secrets/blobgate_database_url
+    secrets:
+      - source: blobgate_database_url
+        uid: "65532"
+        gid: "65532"
+        mode: 0400
+
+secrets:
+  blobgate_database_url:
+    external: true
+    name: ${DATABASE_SECRET:?set the name of the secret with the database URL}

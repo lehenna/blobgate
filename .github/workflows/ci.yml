@@ -11,6 +11,14 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -35,6 +43,10 @@ jobs:
           test -z "$(gofmt -l cmd internal web/embed.go)"
           go vet ./...
           go test ./...
+      - name: Servicio sobre PostgreSQL
+        env:
+          BLOBGATE_TEST_DATABASE_URL: postgres://postgres@localhost:5432/postgres?sslmode=disable
+        run: go test -count=1 ./...
       - name: Demo y página del proyecto
         run: |
           pnpm --dir web test

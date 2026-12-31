@@ -93,6 +93,9 @@ reset_config() {
 	MODE='' NETWORK='' BIND='' PANEL_PORT=2562 API_PORT=2563 OPEN_API=yes NODE='' CDN_PORT=2564 OPEN_CDN=no
 	BLOBGATE_CDN_ADDR=0.0.0.0:2564 BLOBGATE_PUBLIC_URL='' BLOBGATE_TRUSTED_PROXIES='' BLOBGATE_MAX_UPLOADS=16
 	BLOBGATE_IMAGE='' BLOBGATE_MASTER_KEY='' BLOBGATE_ADMIN_PASSWORD=''
+	DATABASE=sqlite DATABASE_SECRET=''
+	# It can be given on the command line to skip typing it.
+	GIVEN_DATABASE_URL=${BLOBGATE_DATABASE_URL:-} BLOBGATE_DATABASE_URL=''
 }
 
 # Works both for Docker Compose and to be read by this script.
@@ -115,12 +118,15 @@ BLOBGATE_PUBLIC_URL='$BLOBGATE_PUBLIC_URL'
 BLOBGATE_CDN_ADDR='$BLOBGATE_CDN_ADDR'
 BLOBGATE_TRUSTED_PROXIES='$BLOBGATE_TRUSTED_PROXIES'
 BLOBGATE_MAX_UPLOADS='$BLOBGATE_MAX_UPLOADS'
+DATABASE='$DATABASE'
+DATABASE_SECRET='$DATABASE_SECRET'
 END
 	# In Swarm, Docker keeps the secrets.
 	if [ "$MODE" != swarm ]; then
 		cat >>.env.tmp <<END
 BLOBGATE_MASTER_KEY='$BLOBGATE_MASTER_KEY'
 BLOBGATE_ADMIN_PASSWORD='$BLOBGATE_ADMIN_PASSWORD'
+BLOBGATE_DATABASE_URL='$BLOBGATE_DATABASE_URL'
 END
 	fi
 	mv .env.tmp .env
@@ -150,7 +156,7 @@ download() {
 		return 0
 	fi
 	say "Downloading Blobgate ${release#v} to $PWD"
-	files='install.sh VERSION deploy/swarm.yml deploy/compose.yml deploy/compose.panel-port.yml deploy/compose.api-port.yml deploy/compose.cdn-port.yml'
+	files='install.sh VERSION deploy/swarm.yml deploy/swarm.postgres.yml deploy/compose.yml deploy/compose.panel-port.yml deploy/compose.api-port.yml deploy/compose.cdn-port.yml'
 	mkdir -p deploy
 	for file in $files; do
 		curl -fsSL "https://raw.githubusercontent.com/$REPO/$release/$file" -o "$file.new" || die "Could not download $file from version $release."
@@ -436,6 +442,66 @@ port_busy() {
 	command -v ss >/dev/null 2>&1 && ss -ltnH 2>/dev/null | awk '{print $4}' | grep -Eq ":$1\$"
 }
 
+# ---------------------------------------------------------------- Database
+
+ask_database() {
+	default=1
+	if [ "$DATABASE" = postgres ] || [ -n "$GIVEN_DATABASE_URL" ]; then default=2; fi
+	choose 'Where should Blobgate keep its settings and users?' $default \
+		'SQLite, inside Blobgate (nothing else to set up)' \
+		'A PostgreSQL that you manage (replicas and backups are up to you)'
+	if [ "$REPLY" = 1 ]; then
+		[ "$OLD_DATABASE" != postgres ] || confirm 'SQLite will not have what you changed since you moved to PostgreSQL. Continue?' n || die 'Installation canceled. Nothing was changed.'
+		DATABASE=sqlite BLOBGATE_DATABASE_URL='' DATABASE_SECRET=''
+		return 0
+	fi
+	DATABASE=postgres
+	ask_database_url
+	# The data of this server can move along; the SQLite file is kept as it was.
+	COPY_DATA=no
+	[ "$OLD_DATABASE" = sqlite ] && exists volume $VOLUME || return 0
+	! confirm 'Copy the current data to PostgreSQL? (the database must be empty)' y || COPY_DATA=yes
+}
+
+ask_database_url() {
+	stored=no
+	[ "$MODE" != swarm ] || [ -z "$DATABASE_SECRET" ] || ! exists secret "$DATABASE_SECRET" || stored=yes
+	[ -z "$BLOBGATE_DATABASE_URL" ] || stored=yes
+	url=$GIVEN_DATABASE_URL
+	while :; do
+		if [ -z "$url" ]; then
+			if [ $stored = yes ]; then hint=' (Enter keeps the current one)'; else hint=''; fi
+			ask_secret "Connection URL, like postgres://user:password@host:5432/blobgate$hint"
+			url=$REPLY
+			[ -n "$url" ] || [ $stored = no ] || return 0
+		fi
+		case $url in
+		postgres://* | postgresql://*) ! valid_secret "$url" || break ;;
+		*) warn 'It starts with postgres://' ;;
+		esac
+		url=''
+	done
+	BLOBGATE_DATABASE_URL=$url
+	# Swarm secrets cannot be changed: each URL gets its own.
+	DATABASE_SECRET=blobgate_database_url_$(printf %s "$url" | cksum | cut -d' ' -f1)
+}
+
+database_secret() {
+	[ "$DATABASE" = postgres ] || return 0
+	exists secret "$DATABASE_SECRET" || printf %s "$BLOBGATE_DATABASE_URL" | docker secret create "$DATABASE_SECRET" - >/dev/null
+}
+
+# Runs before switching: if it fails, the current installation keeps working.
+copy_data() {
+	[ "$COPY_DATA" = yes ] || return 0
+	step 'Copying the data to PostgreSQL'
+	BLOBGATE_MIGRATE_TO=$BLOBGATE_DATABASE_URL
+	export BLOBGATE_MIGRATE_TO
+	docker run --rm --network "$NETWORK" -v $VOLUME:/data -e BLOBGATE_MIGRATE_TO "$BLOBGATE_IMAGE" migrate ||
+		die "Could not copy the data, so nothing was changed. The database must be empty and reachable from the $NETWORK network."
+	unset BLOBGATE_MIGRATE_TO
+}
+
 # ----------------------------------------------------------------- Secrets
 
 SHOW_KEY=no SHOW_PASSWORD=no NEW_NETWORK=no
@@ -443,6 +509,11 @@ SHOW_KEY=no SHOW_PASSWORD=no NEW_NETWORK=no
 prepare_secrets() {
 	have_data=no
 	! exists volume $VOLUME || have_data=yes
+	# A database used by another installation needs the key it was created with.
+	if [ $have_data = no ] && [ "$DATABASE" = postgres ] && [ -z "$BLOBGATE_MASTER_KEY" ] &&
+		! { [ "$MODE" = swarm ] && exists secret blobgate_master_key; }; then
+		! confirm 'Does that database already hold Blobgate data?' n || have_data=yes
+	fi
 
 	if [ "$MODE" = swarm ] && exists secret blobgate_master_key; then
 		ok 'Using the master key already stored in Swarm.'
@@ -567,16 +638,19 @@ compose() {
 
 start() {
 	step 'Starting'
-	export NETWORK BIND PANEL_PORT API_PORT CDN_PORT NODE BLOBGATE_IMAGE BLOBGATE_CDN_ADDR BLOBGATE_PUBLIC_URL BLOBGATE_TRUSTED_PROXIES BLOBGATE_MAX_UPLOADS
+	export NETWORK BIND PANEL_PORT API_PORT CDN_PORT NODE DATABASE_SECRET BLOBGATE_IMAGE BLOBGATE_CDN_ADDR BLOBGATE_PUBLIC_URL BLOBGATE_TRUSTED_PROXIES BLOBGATE_MAX_UPLOADS
 	case $MODE in
 	swarm)
 		swarm_secrets
-		docker stack deploy --resolve-image never -c deploy/swarm.yml $NAME
+		database_secret
+		set -- -c deploy/swarm.yml
+		[ "$DATABASE" != postgres ] || set -- "$@" -c deploy/swarm.postgres.yml
+		docker stack deploy --resolve-image never "$@" $NAME
 		;;
 	compose) compose up -d ;;
 	docker)
 		remove_container
-		export BLOBGATE_MASTER_KEY BLOBGATE_ADMIN_PASSWORD
+		export BLOBGATE_MASTER_KEY BLOBGATE_ADMIN_PASSWORD BLOBGATE_DATABASE_URL
 		set --
 		if [ -n "$BIND" ]; then
 			set -- -p "$BIND:$PANEL_PORT:2562"
@@ -586,7 +660,7 @@ start() {
 		docker run -d --name $NAME --restart unless-stopped --stop-timeout 30 \
 			--network "$NETWORK" "$@" -v $VOLUME:/data \
 			-e BLOBGATE_MASTER_KEY -e BLOBGATE_ADMIN_PASSWORD -e BLOBGATE_PUBLIC_URL -e BLOBGATE_CDN_ADDR \
-			-e BLOBGATE_TRUSTED_PROXIES -e BLOBGATE_MAX_UPLOADS \
+			-e BLOBGATE_TRUSTED_PROXIES -e BLOBGATE_MAX_UPLOADS -e BLOBGATE_DATABASE_URL \
 			--read-only --cap-drop ALL --security-opt no-new-privileges:true \
 			"$BLOBGATE_IMAGE" >/dev/null
 		;;
@@ -712,6 +786,7 @@ finish() {
 deploy() {
 	get_image
 	prepare_network
+	copy_data
 	[ -z "$OLD_MODE" ] || [ "$OLD_MODE" = "$MODE" ] || ! installed || stop "$OLD_MODE"
 	save_config
 	# Whatever happens from here on, the generated key is shown.
@@ -748,7 +823,8 @@ main() {
 		[ -n "$MODE" ] || { cp .env .env.bak && chmod 600 .env.bak; } # written by hand
 	fi
 	detect
-	OLD_MODE=$MODE CURRENT_PORTS=''
+	OLD_MODE=$MODE CURRENT_PORTS='' COPY_DATA=no OLD_DATABASE=''
+	[ -z "$OLD_MODE" ] || OLD_DATABASE=$DATABASE
 
 	if [ -n "$OLD_MODE" ]; then
 		[ -z "$BIND" ] || CURRENT_PORTS="$PANEL_PORT $API_PORT"
@@ -784,6 +860,7 @@ main() {
 	if [ -z "$OLD_MODE" ] && exists container $NAME; then
 		die 'There is already a "blobgate" container that was not installed from this folder. Remove it first if you no longer use it.'
 	fi
+	ask_database
 	prepare_secrets
 
 	step 'Summary'
@@ -794,6 +871,7 @@ main() {
 	esac
 	say "  Panel    $BLOBGATE_PUBLIC_URL"
 	say "  Network  $NETWORK"
+	if [ "$DATABASE" = postgres ]; then say '  Data     your PostgreSQL'; else say '  Data     SQLite'; fi
 	if [ -n "$BIND" ]; then
 		if [ $OPEN_API = yes ]; then
 			say "  Ports    $BIND:$PANEL_PORT (panel) and $BIND:$API_PORT (API)"

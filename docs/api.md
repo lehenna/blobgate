@@ -8,6 +8,32 @@ Authorization: Bearer bg_...
 
 The token has the permissions of its user. Create it in the panel, on the user's page or in **My account**.
 
+## Manage Blobgate from another program
+
+The panel has its own API under `/api`, on the panel port. A **management token** lets another program use it. An admin creates one in **My account**, choosing its use:
+
+| Use | What it can do |
+|---|---|
+| Read settings | Every `GET` of the panel, including downloading files |
+| Manage | The same as its admin, except what is below |
+
+A token can never change a password, create or promote a person, or create management tokens. It can create users without a password and file tokens for them, which is what an application needs.
+
+```sh
+curl -H "Authorization: Bearer $BLOBGATE_ADMIN_TOKEN" "$BLOBGATE_PANEL/api/apps"
+```
+
+| Method and route | |
+|---|---|
+| `GET /api/buckets`, `GET /api/apps` | List |
+| `POST /api/apps` | `{"slug":"shop","name":"Shop","bucketId":1}` |
+| `POST /api/users` | `{"username":"shop-api"}` returns its `id` |
+| `PUT /api/users/{id}/grants/{app}` | `{"read":true,"write":true,"delete":true}` |
+| `POST /api/users/{id}/tokens` | `{"name":"production"}` returns the token, once |
+| `GET /api/system`, `PUT /api/system/settings` | Options |
+
+Requests that change something are written to the log with the name of the token.
+
 | Method and route | Permission | Response |
 |---|---|---|
 | `GET /v1/me` | valid token | User, apps and permissions |
