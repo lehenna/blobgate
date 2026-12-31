@@ -1,10 +1,9 @@
-import { Form } from '@lehenna/react';
 import { useState, type FormEvent } from 'react';
 import { api } from '../../lib/api';
 import { keys } from '../../lib/queries';
 import type { Options } from '../../lib/types';
 import { useAction } from '../../lib/useAction';
-import { Button, ConfirmButton, Field, NumberStepper, Section, SettingRow, Switch } from '../../ui';
+import { Button, ConfirmButton, Field, NumberStepper, Section, SettingRow, Switch, Form } from '../../ui';
 
 export function OptionsForm({ saved, custom }: { saved: Options; custom: boolean }) {
   const [options, setOptions] = useState(saved);

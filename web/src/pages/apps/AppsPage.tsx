@@ -63,7 +63,7 @@ function AppCard({ app: a, admin }: { app: App; admin: boolean }) {
       <div className="mt-auto flex min-w-0 flex-wrap items-center gap-1.5 pt-5">
         {!a.active && <Badge tone="red">inactive</Badge>}
         {admin ? (
-          <p className="muted min-w-0 truncate text-xs" title={`${a.bucket} / ${a.prefix}`}>{a.bucket} / {a.prefix}</p>
+          <p className="muted min-w-0 truncate text-xs" data-tip={`${a.bucket} / ${a.prefix}`}>{a.bucket} / {a.prefix}</p>
         ) : (
           permLabels.filter(([k]) => a.perm[k]).map(([k, label]) => <Badge key={k}>{label.toLowerCase()}</Badge>)
         )}

@@ -1,11 +1,9 @@
-import { playSound } from '@lehenna/core';
-import { Progress } from '@lehenna/react';
 import { Check, ChevronDown, CircleAlert, RotateCw, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ask } from './lib/feedback';
 import { baseName, count } from './lib/format';
 import { clearUploads, isActive, retry, uploads } from './lib/uploads';
-import { IconButton } from './ui';
+import { IconButton, playSound, Progress } from './ui';
 
 export function UploadTray() {
   const list = uploads.use();

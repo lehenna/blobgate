@@ -1,4 +1,3 @@
-import { SuccessMark } from '@lehenna/react';
 import type { QueryKey } from '@tanstack/react-query';
 import { KeyRound, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -6,7 +5,7 @@ import { api } from '../lib/api';
 import { formatDate } from '../lib/format';
 import type { Token, TokenScope } from '../lib/types';
 import { useAction } from '../lib/useAction';
-import { Badge, Button, CodeBox, ConfirmIconButton, Field, List, Modal, ModalForm, Section, Segments } from '../ui';
+import { Badge, Button, CodeBox, ConfirmIconButton, Field, List, Modal, ModalForm, Section, Segments, SuccessMark } from '../ui';
 
 /** Lista de tokens de un usuario, con alta y revocación. `base` es su ruta en la API. */
 export function Tokens({ base, tokens, queryKey, management = false }: { base: string; tokens: Token[]; queryKey: QueryKey; management?: boolean }) {

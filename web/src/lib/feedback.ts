@@ -1,5 +1,5 @@
-import { toast as show } from '@lehenna/core';
 import { createStore } from './store';
+import { toast as show } from '../ui';
 
 
 export function toast(text: string, error = false, sound?: string) {

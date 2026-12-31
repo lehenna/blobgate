@@ -1,9 +1,8 @@
-import { Form, ThemeToggle } from '@lehenna/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { setSession } from '../lib/session';
 import type { User } from '../lib/types';
-import { Button, Field, PasswordInput, FormError } from '../ui';
+import { Button, Field, PasswordInput, FormError, Form, ThemeToggle } from '../ui';
 import { Arches, GateArt } from '../ui/identity';
 
 export function Login() {
