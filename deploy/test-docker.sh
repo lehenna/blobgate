@@ -45,7 +45,7 @@ install 1
 echo '::endgroup::'
 
 echo '::group::Panel en una IP y API interna en la red de Swarm'
-install 2 3 1 n '' '' '' '' "$KEY" y
+install 2 3 1 n '' '' '' '' '' "$KEY" y
 login
 from_network proxy_net
 must_fail curl -fsS -m 3 http://127.0.0.1:2563/healthz
