@@ -16,7 +16,7 @@ export function PageHeader({ title, text, children }: { title: ReactNode; text?:
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-4xl font-extrabold tracking-tight break-words">{title}</h1>
+        <h1 className="arcade text-4xl font-extrabold tracking-tight break-words">{title}</h1>
         {text && <p className="muted mt-1.5 max-w-xl text-sm">{text}</p>}
       </div>
       {children && <div className="flex flex-wrap gap-2">{children}</div>}

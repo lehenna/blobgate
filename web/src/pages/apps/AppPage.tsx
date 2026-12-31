@@ -20,7 +20,7 @@ function AppView({ app, user }: { app: App | undefined; user: User }) {
   const { tab } = useParams();
   if (!app) {
     return (
-      <Empty icon={<FolderOpen />} title="This app does not exist or you have no access">
+      <Empty title="This app does not exist or you have no access">
         <Link to="/" className="underline">Back to apps</Link>
       </Empty>
     );
@@ -38,7 +38,7 @@ function AppView({ app, user }: { app: App | undefined; user: User }) {
       <BackLink to="/">Apps</BackLink>
       <div className="mt-2 mb-5 flex flex-wrap items-center gap-3">
         <Door slug={app.slug} name={app.name} />
-        <h1 className="text-3xl font-extrabold tracking-tight break-words">{app.name}</h1>
+        <h1 className="arcade text-3xl font-extrabold tracking-tight break-words">{app.name}</h1>
         {!app.active && <Badge tone="red">inactive</Badge>}
         {app.bucket && <span className="muted font-mono text-xs break-all">{app.bucket} / {app.prefix}</span>}
       </div>

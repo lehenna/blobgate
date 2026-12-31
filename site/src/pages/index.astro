@@ -3,6 +3,7 @@ import { Arches, CodeBox, CodeTabs, FeatureCard, Footer, Grid, Kicker, Navbar, S
 import cdn from '../assets/cdn.png';
 import files from '../assets/files.png';
 import users from '../assets/users.png';
+import gate from '../../../web/src/ui/gate.svg?raw';
 import Shot from '../components/Shot.astro';
 import { docs, examples, features, install, repo, steps } from '../content';
 import Layout from '../layouts/Layout.astro';
@@ -39,7 +40,9 @@ const nav = [
       <p class="text-sm text-ink-600 dark:text-ink-400">The demo runs entirely in your browser: simulated storage, nothing is sent anywhere.</p>
     </header>
 
-    <div class="wrap"><Shot image={files} alt="Files of an app in the Blobgate panel" url="blobgate.example.com" eager /></div>
+    <Fragment set:html={gate} />
+
+    <div class="wrap mt-8"><Shot image={files} alt="Files of an app in the Blobgate panel" url="blobgate.example.com" eager /></div>
 
     <div class="wrap">
       <Section id="features" eyebrow="01 / Features" title="Everything between your app and the bucket">

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="gate-art" viewBox="0 0 240 112" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M82 98V50a38 38 0 0 1 76 0v48"/>
+  <path d="M95 98V51a25 25 0 0 1 50 0v47"/>
+  <path d="M82 50h13M145 50h13M93 23l9 9M147 23l-9 9M120 12v14M82 74h13M145 74h13" opacity=".55"/>
+  <path class="blob" d="M120 54c5 9 18 15 18 28a18 16 0 0 1-36 0c0-13 13-19 18-28z" stroke="none"/>
+  <path class="eyes" d="M114 79v3M126 79v3" stroke-width="4"/>
+  <path d="M28 52h16l8 8v20H28zM44 52v8h8" opacity=".75"/>
+  <path d="M188 64h16l8 8v20h-24zM204 64v8h8" opacity=".4"/>
+  <path d="M56 66h16M56 76h11" opacity=".55"/>
+  <path class="sill" d="M16 101h208"/>
+  <path class="sill" d="M52 108h136" opacity=".45"/>
+</svg>

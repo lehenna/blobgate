@@ -3,11 +3,12 @@ import { Spinner } from '@lehenna/react';
 import { CircleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from './Button';
+import { GateArt } from './identity';
 
-export function Empty({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
+export function Empty({ icon, title, children }: { icon?: ReactNode; title: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center rounded-2xl border border-dashed border-ink-400 px-6 py-14 text-center dark:border-ink-700">
-      <span className="text-brand-dark dark:text-brand-soft [&>svg]:size-8">{icon}</span>
+      {icon ? <span className="text-brand-dark dark:text-brand-soft [&>svg]:size-8">{icon}</span> : <GateArt />}
       <p className="mt-3 font-bold">{title}</p>
       {children && <div className="muted mt-1 flex max-w-md flex-col items-center gap-4 text-sm">{children}</div>}
     </div>

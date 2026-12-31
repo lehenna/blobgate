@@ -1,4 +1,4 @@
-import { Database, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useBuckets } from '../../lib/queries';
 import { Button, Empty, PageHeader, Query } from '../../ui';
@@ -15,7 +15,7 @@ export function BucketsPage() {
       <Query query={buckets}>
         {(all) =>
           all.length === 0 ? (
-            <Empty icon={<Database />} title="No buckets yet"><p>Register one that already exists at your provider. Several apps can share it.</p></Empty>
+            <Empty title="No buckets yet"><p>Register one that already exists at your provider. Several apps can share it.</p></Empty>
           ) : (
             <ul className="grid gap-4 lg:grid-cols-2" data-stagger>{all.map((b) => <BucketCard key={b.id} bucket={b} />)}</ul>
           )

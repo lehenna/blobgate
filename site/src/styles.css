@@ -33,6 +33,10 @@
 :root[data-theme='dark'] .features > .sl-feature-card:nth-child(3n + 2) { --sl-color-accent: #ff9d86; }
 :root[data-theme='dark'] .features > .sl-feature-card:nth-child(3n) { --sl-color-accent: #f6b73c; }
 
+.gate-art { max-width: 24rem; }
+.sl-section > h2::after { content: ''; display: block; width: 72px; height: 10px; margin-top: .35rem; background: linear-gradient(90deg, var(--sl-color-accent), var(--color-glow)); -webkit-mask: url('../../web/src/ui/arcade.svg') repeat-x; mask: url('../../web/src/ui/arcade.svg') repeat-x; }
+.sl-section > h2::before { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }

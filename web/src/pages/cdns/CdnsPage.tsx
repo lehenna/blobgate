@@ -1,4 +1,4 @@
-import { Globe, Plus, TriangleAlert } from 'lucide-react';
+import { Plus, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useCdns } from '../../lib/queries';
@@ -22,7 +22,7 @@ export function CdnsPage() {
           <>
             {(!listening || !enabled) && <Disabled listening={listening} />}
             {all.length === 0 ? (
-              <Empty icon={<Globe />} title="No CDN yet">
+              <Empty title="No CDN yet">
                 <p>Create one and choose which folders of your apps anyone can download.</p>
               </Empty>
             ) : (

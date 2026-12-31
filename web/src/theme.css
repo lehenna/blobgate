@@ -57,3 +57,10 @@
     --sl-color-accent: var(--color-brand-soft);
   }
 }
+
+/* La portería: la ilustración de la puerta y la arcada bajo los títulos. */
+.gate-art { display: block; width: 100%; max-width: 15rem; height: auto; margin-inline: auto; color: var(--sl-color-accent); }
+.gate-art .blob { fill: var(--color-glow); }
+.gate-art .eyes { stroke: var(--color-ink-950); }
+.gate-art .sill { stroke: var(--color-brand-soft); }
+.arcade::after { content: ''; display: block; width: 72px; height: 10px; margin-top: .3rem; background: linear-gradient(90deg, var(--sl-color-accent), var(--color-glow)); -webkit-mask: url('./ui/arcade.svg') repeat-x; mask: url('./ui/arcade.svg') repeat-x; }

@@ -1,3 +1,5 @@
+import gate from './gate.svg?raw';
+
 export const logo = `${import.meta.env.BASE_URL}favicon.svg`;
 
 /** Arcos concéntricos: la puerta de Blobgate. Las capas se suman y aclaran el umbral. */
@@ -43,3 +45,6 @@ export function Door({ slug, name }: { slug: string; name: string }) {
     </span>
   );
 }
+
+/** La puerta con su guardián. Solo decora: el dibujo es el mismo que usa la web. */
+export const GateArt = () => <div dangerouslySetInnerHTML={{ __html: gate }} />;

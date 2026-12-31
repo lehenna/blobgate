@@ -63,12 +63,12 @@ export function Files({ app }: { app: App }) {
   const drop = useDropZone(write, add);
 
   const content = () => {
-    if (!read) return <Empty icon={<CloudUpload />} title="You can upload files here"><p>You do not have permission to see the contents of the app.</p></Empty>;
+    if (!read) return <Empty title="You can upload files here"><p>You do not have permission to see the contents of the app.</p></Empty>;
     if (list.isPending) return <Loading />;
     if (list.error) return <Problem error={list.error} retry={list.refetch} />;
     if (folders.length + objects.length === 0) {
       return (
-        <Empty icon={<CloudUpload />} title={folder ? 'This folder is empty' : 'No files yet'}>
+        <Empty title={folder ? 'This folder is empty' : 'No files yet'}>
           {write && <p>Drag files or folders here. Folders are saved once they contain a file.</p>}
         </Empty>
       );

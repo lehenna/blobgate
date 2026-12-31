@@ -19,7 +19,7 @@ export function UserPage({ me }: { me: User }) {
         <>
           <BackLink to="/users">Users</BackLink>
           <div className="mt-2 mb-6 flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-extrabold tracking-tight break-all">{user.username}</h1>
+            <h1 className="arcade text-3xl font-extrabold tracking-tight break-all">{user.username}</h1>
             <UserBadges user={user} />
           </div>
           <div className="grid gap-6">

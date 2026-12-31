@@ -4,7 +4,7 @@ import { api } from '../lib/api';
 import { setSession } from '../lib/session';
 import type { User } from '../lib/types';
 import { Button, Field, PasswordInput, FormError } from '../ui';
-import { Arches, logo } from '../ui/identity';
+import { Arches, GateArt } from '../ui/identity';
 
 export function Login() {
   const client = useQueryClient();
@@ -29,7 +29,7 @@ export function Login() {
         }}
       >
         <div>
-          <img src={logo} alt="" className="size-11 dark:rounded-xl dark:ring-1 dark:ring-ink-700" />
+          <GateArt />
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight">Blobgate</h1>
           <p className="muted mt-1 text-sm">Sign in to manage your files.</p>
         </div>

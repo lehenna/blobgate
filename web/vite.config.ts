@@ -14,6 +14,8 @@ const themeScript = (): Plugin => ({
   },
 });
 
+const splash = `<style>.boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; background: #0a1715; color: #859c97; font-family: system-ui, sans-serif; } .boot img { animation: bob 1.6s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(-6px); } } @media (prefers-reduced-motion: reduce) { .boot img { animation: none; } }</style><div class="boot" role="status"><img src="./favicon.svg" alt="" width="72" height="72">Opening the gate…</div>`;
+
 /** La demo es el mismo panel con otra entrada: un Blobgate simulado en el navegador. */
 const demoEntry = (): Plugin => ({
   name: 'demo-entry',
@@ -23,6 +25,7 @@ const demoEntry = (): Plugin => ({
       html
         .replace('/src/main.tsx', '/src/demo/main.tsx')
         .replace('src="/theme.js"', 'src="./theme.js"')
+        .replace('<div id="root"></div>', `<div id="root">${splash}</div>`)
         .replace('<title>Blobgate</title>', '<title>Blobgate demo</title>\n    <meta name="robots" content="noindex" />'),
   },
 });

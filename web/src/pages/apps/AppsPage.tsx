@@ -1,4 +1,4 @@
-import { ArrowRight, Boxes, Plus } from 'lucide-react';
+import { ArrowRight, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { matches } from '../../lib/format';
@@ -26,7 +26,7 @@ export function AppsPage({ user }: { user: User }) {
       <Query query={apps}>
         {(all) =>
           all.length === 0 ? (
-            <Empty icon={<Boxes />} title={user.admin ? 'No apps yet' : 'You have no access to any app'}>
+            <Empty title={user.admin ? 'No apps yet' : 'You have no access to any app'}>
               <p>{user.admin ? 'Register a bucket and create your first app.' : 'Ask an administrator.'}</p>
             </Empty>
           ) : (
