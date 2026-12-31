@@ -1,7 +1,7 @@
-import { ChoiceCards, SearchInput as SillarSearchInput, Segmented } from '@lehenna/react';
+import { ChoiceCards, SearchInput as SillarSearchInput, Segmented } from '@sillarui/react';
 import { useId, type FormEvent } from 'react';
 
-export { Checkbox, Field, NumberStepper, PasswordInput, Select, Switch } from '@lehenna/react';
+export { Checkbox, Field, NumberStepper, PasswordInput, Select, Switch } from '@sillarui/react';
 
 export type Option = { value: string; label: string; text?: string; icon?: string };
 

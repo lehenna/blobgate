@@ -17,18 +17,18 @@ importers:
       '@fontsource-variable/onest':
         specifier: ^6.0.0
         version: 6.0.0
-      '@lehenna/core':
-        specifier: ^1.0.0
-        version: 1.0.0
-      '@lehenna/preferences':
-        specifier: ^1.0.0
-        version: 1.0.0
-      '@lehenna/react':
-        specifier: ^1.0.0
-        version: 1.0.0(react@19.3.1)
-      '@lehenna/styles':
-        specifier: ^1.0.0
-        version: 1.0.0
+      '@sillarui/core':
+        specifier: ^1.5.0
+        version: 1.5.0
+      '@sillarui/preferences':
+        specifier: ^1.5.0
+        version: 1.5.0
+      '@sillarui/react':
+        specifier: ^1.5.0
+        version: 1.5.0(react@19.3.1)
+      '@sillarui/styles':
+        specifier: ^1.5.0
+        version: 1.5.0
       '@tanstack/react-query':
         specifier: ^5.108.10
         version: 5.108.10(@types/react@19.3.4)(react@19.3.1)
@@ -93,23 +93,6 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
-
-  '@lehenna/core@1.0.0':
-    resolution: {integrity: sha512-omsBn2Z0wDvlDI/P6njx+DPFHp3DXVQmVP+GeZKugLnbAZ720cJ23N09vK4iXCmN9rkJvabfmT9+DxuF6D8sfQ==}
-
-  '@lehenna/preferences@1.0.0':
-    resolution: {integrity: sha512-YCgT1aoPWaBdAtaLiL+ZLdXJgbBoNfhJFgtd+fQrA9W1cx5G6qVmO1ffFUw73Wh4P5wkfeH0CE1FoAaXPtxNuw==}
-
-  '@lehenna/react@1.0.0':
-    resolution: {integrity: sha512-a1eJ3zylrnXVdetLkXIlN7IY9F+SY1zgXqHECCzIan9l/lCIJUMZqL8Bd2MD+zelN1eor0PuFfXii5suM3jy3w==}
-    peerDependencies:
-      react: '>=18'
-
-  '@lehenna/styles@1.0.0':
-    resolution: {integrity: sha512-aKxhFqsnt2URWPLG7E7J20TZZJ2uPc848uc7U21nkITjJqitFfMFEWIrRb3vbz/D0vjNnhVpdEBB32VUhXoHQw==}
-
-  '@lehenna/tokens@1.0.0':
-    resolution: {integrity: sha512-RQaWWy+9s0RsD9vVGYivRhQiFq8F2LWQhs4usjw8UJcQXBNT/o6cCDkYOQbsP2QI6uH1sa1S1+UV3WVlcitERQ==}
 
   '@oxc-project/types@0.164.0':
     resolution: {integrity: sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g==}
@@ -220,6 +203,23 @@ packages:
 
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
+
+  '@sillarui/core@1.5.0':
+    resolution: {integrity: sha512-uMw1ncM6d6iFjgB11wWXIcN2LMA8/e4XBCT0trqpZJZcEMJvQ6aZsDUVpcfdROI9nNpyPmlWBwke4j0TKmXDsw==}
+
+  '@sillarui/preferences@1.5.0':
+    resolution: {integrity: sha512-XTNcLsEFi1ARf8vKpygCePRDhvj+8ZaKK+WmCsqMR0rz/4LlL2c4vAE99yiF/6UY31KKZ+kOgK2Uk6BL9EH0ZQ==}
+
+  '@sillarui/react@1.5.0':
+    resolution: {integrity: sha512-Srsm1kXbmUXfWY76cRuyWjk/PdLaPRWGKjf7ZBHfAUMY4uBrCec/QoYxsSNprh/Nm+/8NrctIKS0fJl+/xz7wA==}
+    peerDependencies:
+      react: '>=18'
+
+  '@sillarui/styles@1.5.0':
+    resolution: {integrity: sha512-uDKuLcG/GrTL1uYdHlGkQu0B581Ebn1YZAvm9i2T/O0qKJKC3dWB8DwhW/0MCcraPSHeowh6sD+7h7Pj+FXj8A==}
+
+  '@sillarui/tokens@1.5.0':
+    resolution: {integrity: sha512-wYJBPKLmcSZVGY3Ffn+woLGeMwp1q4iwryRu+KL1HDSry2lHrqGqqAZGzTwTCvNgWaSmc/NmywQSIampgiW4FQ==}
 
   '@tailwindcss/node@4.3.5':
     resolution: {integrity: sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g==}
@@ -742,24 +742,6 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@lehenna/core@1.0.0':
-    dependencies:
-      '@lehenna/preferences': 1.0.0
-
-  '@lehenna/preferences@1.0.0': {}
-
-  '@lehenna/react@1.0.0(react@19.3.1)':
-    dependencies:
-      '@lehenna/core': 1.0.0
-      '@lehenna/styles': 1.0.0
-      react: 19.3.1
-
-  '@lehenna/styles@1.0.0':
-    dependencies:
-      '@lehenna/tokens': 1.0.0
-
-  '@lehenna/tokens@1.0.0': {}
-
   '@oxc-project/types@0.164.0': {}
 
   '@remix-run/route-pattern@0.22.1': {}
@@ -815,6 +797,24 @@ snapshots:
     optional: true
 
   '@rolldown/pluginutils@1.1.2': {}
+
+  '@sillarui/core@1.5.0':
+    dependencies:
+      '@sillarui/preferences': 1.5.0
+
+  '@sillarui/preferences@1.5.0': {}
+
+  '@sillarui/react@1.5.0(react@19.3.1)':
+    dependencies:
+      '@sillarui/core': 1.5.0
+      '@sillarui/styles': 1.5.0
+      react: 19.3.1
+
+  '@sillarui/styles@1.5.0':
+    dependencies:
+      '@sillarui/tokens': 1.5.0
+
+  '@sillarui/tokens@1.5.0': {}
 
   '@tailwindcss/node@4.3.5':
     dependencies:

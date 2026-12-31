@@ -1,4 +1,4 @@
-import { headScript } from '@lehenna/preferences';
+import { headScript } from '@sillarui/preferences';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';

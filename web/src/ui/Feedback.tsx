@@ -1,4 +1,4 @@
-import { ConfirmDialog, Feedback as Effects, Toaster } from '@lehenna/react';
+import { ConfirmDialog, Feedback as Effects, Toaster } from '@sillarui/react';
 import { question, type Pending } from '../lib/feedback';
 import { useModal } from './modal';
 
