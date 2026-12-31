@@ -1,20 +1,20 @@
 import { Form, PreferencesPanel } from '@lehenna/react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
-import type { Token } from '../lib/types';
+import type { Token, User } from '../lib/types';
 import { useAction } from '../lib/useAction';
 import { Button, FormError, PageHeader, PasswordInput, Query, Section } from '../ui';
 import { Tokens } from './Tokens';
 
 const queryKey = ['account', 'tokens'];
 
-export function AccountPage() {
+export function AccountPage({ user }: { user: User }) {
   const tokens = useQuery({ queryKey, queryFn: () => api.get<Token[]>('/account/tokens') });
   return (
     <>
       <PageHeader title="My account" text="Your tokens have the same permissions as your user." />
       <div className="grid gap-6">
-        <Query query={tokens}>{(list) => <Tokens base="/account/tokens" tokens={list} queryKey={queryKey} />}</Query>
+        <Query query={tokens}>{(list) => <Tokens base="/account/tokens" tokens={list} queryKey={queryKey} management={user.admin} />}</Query>
         <PasswordForm />
         <Section title="Appearance and sound" text="Saved in this browser.">
           <PreferencesPanel className="p-5" />

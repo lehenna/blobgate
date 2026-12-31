@@ -21,6 +21,8 @@ const (
 	maxPassword = 72 // límite de bcrypt, en bytes
 	bcryptCost  = 12
 	TokenPrefix = "bg_"
+	// ManagementPrefix distingue a simple vista un token que administra Blobgate.
+	ManagementPrefix = "bga_"
 )
 
 const ErrPassword = fault.Rule("the password must have between 12 and 72 characters")

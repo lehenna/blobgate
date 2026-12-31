@@ -80,4 +80,6 @@ CREATE TABLE cdn_mounts (
   PRIMARY KEY (cdn_id, path)
 );
 CREATE INDEX cdn_mounts_app ON cdn_mounts(app_id);
+`, `
+ALTER TABLE tokens ADD COLUMN scope text NOT NULL DEFAULT '';
 `}

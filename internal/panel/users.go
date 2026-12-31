@@ -49,10 +49,15 @@ func (h *users) routes(r router) {
 	r.admin("GET /api/users/{id}", h.withTarget(h.get))
 	r.admin("PATCH /api/users/{id}", h.withTarget(h.update))
 	r.admin("DELETE /api/users/{id}", h.withTarget(h.delete))
-	r.admin("PUT /api/users/{id}/password", h.password)
+	r.adminPerson("PUT /api/users/{id}/password", h.password)
 	r.admin("PUT /api/users/{id}/grants/{app}", h.withTarget(h.grant))
 	r.admin("POST /api/users/{id}/tokens", h.withTarget(func(w http.ResponseWriter, req *http.Request, by, u domain.User) {
-		h.tokens.create(w, req, by, u)
+		// Un programa solo da tokens a usuarios sin contraseña, los de las apps.
+		if viaToken(req) && !u.APIOnly() {
+			fail(w, errSignInNeeded)
+			return
+		}
+		h.tokens.create(w, req, by, u, false)
 	}))
 	r.admin("DELETE /api/users/{id}/tokens/{tid}", func(w http.ResponseWriter, req *http.Request, by domain.User) {
 		h.tokens.delete(w, req, by, pathID(req, "id"))
@@ -82,6 +87,10 @@ func (h *users) create(w http.ResponseWriter, r *http.Request, by domain.User) {
 		Admin              bool
 	}
 	if !decode(w, r, &in) {
+		return
+	}
+	if viaToken(r) && (in.Admin || in.Password != "") {
+		fail(w, errSignInNeeded)
 		return
 	}
 	if in.Admin && in.Password == "" {
@@ -120,6 +129,10 @@ func (h *users) get(w http.ResponseWriter, r *http.Request, _, u domain.User) {
 func (h *users) update(w http.ResponseWriter, r *http.Request, by, u domain.User) {
 	var in struct{ Admin, Active *bool }
 	if !decode(w, r, &in) {
+		return
+	}
+	if viaToken(r) && in.Admin != nil && *in.Admin {
+		fail(w, errSignInNeeded)
 		return
 	}
 	if in.Admin != nil {

@@ -123,7 +123,7 @@ function Shell({ user }: { user: User }) {
           <Routes>
             <Route path="/" element={<AppsPage user={user} />} />
             <Route path="/apps/:slug/:tab?" element={<AppPage user={user} />} />
-            <Route path="/account" element={<AccountPage />} />
+            <Route path="/account" element={<AccountPage user={user} />} />
             {user.admin && (
               <>
                 <Route path="/users" element={<UsersPage />} />

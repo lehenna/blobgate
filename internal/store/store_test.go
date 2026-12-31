@@ -93,8 +93,8 @@ func TestGrantsAndTokens(t *testing.T) {
 	want(t, err, domain.ErrNotFound)
 
 	now := time.Now().Unix()
-	must(t, s.CreateToken(ctx, uid, "ok", "h1", 0))
-	must(t, s.CreateToken(ctx, uid, "caducado", "h2", now-1))
+	must(t, s.CreateToken(ctx, uid, "ok", "h1", "", 0))
+	must(t, s.CreateToken(ctx, uid, "caducado", "h2", "", now-1))
 	if got, err := s.UserByToken(ctx, "h1"); err != nil || got.ID != uid {
 		t.Fatal(got, err)
 	}
@@ -142,7 +142,7 @@ func copyAll(t *testing.T, from, to *store.Store) {
 	app, err := from.App(ctx, "a")
 	must(t, err)
 	must(t, from.SetGrant(ctx, admin, app.ID, access.Perm{Read: true}, false))
-	must(t, from.CreateToken(ctx, admin, "ci", "h1", 0))
+	must(t, from.CreateToken(ctx, admin, "ci", "h1", "", 0))
 	must(t, from.CreateCDN(ctx, domain.CDN{Slug: "web", Cache: domain.CacheTTL, MaxAge: 60, Mounts: []domain.Mount{{Path: "", App: "a"}}}))
 	must(t, from.SetMeta(ctx, "key_check", []byte{0, 1, 2}))
 

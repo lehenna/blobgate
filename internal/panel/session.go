@@ -17,6 +17,8 @@ import (
 
 const sessionTTL = 12 * time.Hour
 
+var errSignInNeeded = httpError{http.StatusForbidden, "Only a signed-in person can do this, not a token."}
+
 var errAttempts = httpError{http.StatusTooManyRequests, "Too many attempts. Try again in 15 minutes."}
 
 type sessionStore interface {
@@ -24,6 +26,7 @@ type sessionStore interface {
 	UserBySession(ctx context.Context, hash string) (domain.User, error)
 	DeleteSession(ctx context.Context, hash string) error
 	UserByName(ctx context.Context, name string) (domain.User, error)
+	UserByManagementToken(ctx context.Context, hash string) (domain.User, domain.Token, error)
 }
 
 // proxyPolicy dice de qué proxies se acepta la IP del visitante.
@@ -64,9 +67,56 @@ func (s *sessions) current(r *http.Request) (domain.User, error) {
 	return s.store.UserBySession(r.Context(), auth.HashToken(c.Value))
 }
 
-// require deja pasar solo a quien tiene una sesión válida.
+// require deja pasar a quien tiene una sesión válida o un token de gestión.
 func (s *sessions) require(next handler) http.HandlerFunc {
+	signedIn := s.signedIn(next)
 	return func(w http.ResponseWriter, r *http.Request) {
+		if value, ok := bearer(r); ok {
+			s.withToken(w, r, value, next)
+			return
+		}
+		signedIn(w, r)
+	}
+}
+
+func bearer(r *http.Request) (string, bool) {
+	scheme, value, _ := strings.Cut(r.Header.Get("Authorization"), " ")
+	return strings.TrimSpace(value), strings.EqualFold(scheme, "Bearer")
+}
+
+type tokenKey struct{}
+
+// viaToken indica que la petición la hace un programa, no una persona con sesión.
+func viaToken(r *http.Request) bool { return r.Context().Value(tokenKey{}) != nil }
+
+func (s *sessions) withToken(w http.ResponseWriter, r *http.Request, value string, next handler) {
+	u, t, err := s.store.UserByManagementToken(r.Context(), auth.HashToken(value))
+	if errors.Is(err, domain.ErrNotFound) {
+		fail(w, httpError{http.StatusUnauthorized, "The token is not valid or has expired."})
+		return
+	}
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	reading := r.Method == http.MethodGet || r.Method == http.MethodHead
+	if !reading && t.Scope != domain.ScopeManage {
+		fail(w, httpError{http.StatusForbidden, "This token can only read."})
+		return
+	}
+	if !reading {
+		slog.Info("management token request", "user", u.Username, "token", t.Name, "method", r.Method, "path", r.URL.Path)
+	}
+	next(w, r.WithContext(context.WithValue(r.Context(), tokenKey{}, true)), u)
+}
+
+// signedIn exige una sesión: lo usan las acciones que un token no puede hacer.
+func (s *sessions) signedIn(next handler) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := bearer(r); ok {
+			fail(w, errSignInNeeded)
+			return
+		}
 		u, err := s.current(r)
 		if errors.Is(err, domain.ErrNotFound) || errors.Is(err, http.ErrNoCookie) {
 			fail(w, httpError{http.StatusUnauthorized, "Your session has expired. Sign in again."})

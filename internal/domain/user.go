@@ -35,9 +35,17 @@ type UserAccess struct {
 	Perm access.Perm
 }
 
+// Alcances de un token. Los de gestión usan la API del panel; los de archivos, la de las apps.
+const (
+	ScopeFiles  = ""
+	ScopeRead   = "read"   // ver todo, sin cambiar nada
+	ScopeManage = "manage" // lo que puede hacer su usuario, salvo crear accesos para personas
+)
+
 type Token struct {
 	ID        int64
 	Name      string
+	Scope     string
 	CreatedAt int64
 	ExpiresAt int64
 	LastUsed  int64

@@ -78,4 +78,6 @@ CREATE TABLE cdn_mounts (
   PRIMARY KEY (cdn_id, path)
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX cdn_mounts_app ON cdn_mounts(app_id);
+`, `
+ALTER TABLE tokens ADD COLUMN scope TEXT NOT NULL DEFAULT '';
 `}

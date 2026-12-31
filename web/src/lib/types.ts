@@ -19,9 +19,12 @@ export interface User {
   active: boolean;
   apiOnly: boolean;
 }
+/** '' usa la API de archivos; 'read' y 'manage', la del panel. */
+export type TokenScope = '' | 'read' | 'manage';
 export interface Token {
   id: number;
   name: string;
+  scope: TokenScope;
   createdAt: number;
   expiresAt: number;
   lastUsed: number;

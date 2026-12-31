@@ -22,7 +22,7 @@ var tables = []table{
 	{name: "users", cols: "id,username,password_hash,is_admin,active", bools: []string{"is_admin", "active"}, ids: true},
 	{name: "apps", cols: "id,slug,name,bucket_id,prefix,active", bools: []string{"active"}, ids: true},
 	{name: "grants", cols: "user_id,app_id,can_read,can_write,can_delete,can_manage", bools: []string{"can_read", "can_write", "can_delete", "can_manage"}},
-	{name: "tokens", cols: "id,user_id,name,hash,created_at,expires_at,last_used_at", ids: true},
+	{name: "tokens", cols: "id,user_id,name,hash,scope,created_at,expires_at,last_used_at", ids: true},
 	{name: "sessions", cols: "hash,user_id,expires_at"},
 	{name: "cdns", cols: "id,slug,name,domain,cache,max_age,rate_limit,burst,cors", ids: true},
 	{name: "cdn_mounts", cols: "cdn_id,path,app_id,folder"},

@@ -66,7 +66,7 @@ func (e *env) token(p access.Perm) string {
 	if p.Any() {
 		check(e.t, e.st.SetGrant(ctx, id, 1, p, false))
 	}
-	check(e.t, e.st.CreateToken(ctx, id, "t", auth.HashToken(tok), 0))
+	check(e.t, e.st.CreateToken(ctx, id, "t", auth.HashToken(tok), "", 0))
 	return tok
 }
 

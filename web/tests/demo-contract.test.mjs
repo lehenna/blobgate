@@ -116,6 +116,8 @@ const scenario = (ids) => [
   ['PATCH', '/apps/shop', { active: true }],
   ['POST', '/account/tokens', { name: 'ci', days: 9999 }],
   ['POST', '/account/tokens', { name: 'ci', days: 30 }],
+  ['POST', '/account/tokens', { name: 'panel', scope: 'manage' }],
+  ['POST', '/account/tokens', { name: 'ci', scope: 'all' }],
   ['GET', '/account/tokens'],
   ['DELETE', '/account/tokens/999'],
   ['PUT', '/account/password', { current: 'nope-nope-nope', password: 'another-long-password' }],

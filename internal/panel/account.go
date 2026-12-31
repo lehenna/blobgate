@@ -16,15 +16,15 @@ type account struct {
 }
 
 func (a *account) routes(r router) {
-	r.user("PUT /api/account/password", a.password)
-	r.user("GET /api/account/tokens", func(w http.ResponseWriter, req *http.Request, u domain.User) {
+	r.person("PUT /api/account/password", a.password)
+	r.person("GET /api/account/tokens", func(w http.ResponseWriter, req *http.Request, u domain.User) {
 		list, err := a.tokens.list(req.Context(), u.ID)
 		respond(w, list, err)
 	})
-	r.user("POST /api/account/tokens", func(w http.ResponseWriter, req *http.Request, u domain.User) {
-		a.tokens.create(w, req, u, u)
+	r.person("POST /api/account/tokens", func(w http.ResponseWriter, req *http.Request, u domain.User) {
+		a.tokens.create(w, req, u, u, u.Admin)
 	})
-	r.user("DELETE /api/account/tokens/{tid}", func(w http.ResponseWriter, req *http.Request, u domain.User) {
+	r.person("DELETE /api/account/tokens/{tid}", func(w http.ResponseWriter, req *http.Request, u domain.User) {
 		a.tokens.delete(w, req, u, u.ID)
 	})
 }
