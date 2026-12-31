@@ -20,7 +20,7 @@ must_fail() { if "$@" >/dev/null 2>&1; then echo "Debía fallar: $*" >&2; exit 1
 
 echo '::group::Compose, solo desde el servidor'
 # Red para las apps: ninguna; CDN encendido y abierto; puertos del panel, la API y el CDN.
-install 3 '' '' '' '' '' '' "$PASSWORD" "$PASSWORD" y
+install 3 '' '' '' '' '' '' '' "$PASSWORD" "$PASSWORD" y
 login
 curl -fsS http://127.0.0.1:2563/healthz
 from_network blobgate
@@ -38,7 +38,7 @@ echo '::endgroup::'
 
 echo '::group::Cambiar a Swarm con dominio'
 docker swarm init --advertise-addr 127.0.0.1
-install 2 1 blobgate.ejemplo.com 1 '' y
+install 2 1 blobgate.ejemplo.com 1 '' '' y
 from_network proxy_net
 must_fail curl -fsS -m 3 http://127.0.0.1:2562/
 install 1
