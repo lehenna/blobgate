@@ -1,3 +1,4 @@
+import { t } from '../ui/i18n';
 import { downloadURL, errorFrom } from './api';
 import { createStore } from './store';
 
@@ -17,7 +18,7 @@ interface Pending {
   xhr?: XMLHttpRequest;
 }
 
-/** Cola global: las subidas siguen aunque se cambie de pantalla. */
+/** Global queue: uploads go on even when the screen changes. */
 export const uploads = createStore<Upload[]>([]);
 const pending = new Map<number, Pending>();
 const parallel = 3;
@@ -63,7 +64,7 @@ function send(u: Upload) {
     pump();
   };
   xhr.onerror = () => {
-    change(u.id, { state: 'error', error: 'Connection interrupted.' });
+    change(u.id, { state: 'error', error: t('Connection interrupted.') });
     pump();
   };
   xhr.send(job.file);
@@ -84,7 +85,7 @@ export function retry(id: number) {
   pump();
 }
 
-/** Cancela las pendientes y vacía la lista. */
+/** Cancels the pending ones and empties the list. */
 export function clearUploads() {
   for (const j of pending.values()) j.xhr?.abort();
   pending.clear();
@@ -97,9 +98,9 @@ window.addEventListener('beforeunload', (e) => {
   if (isActive(uploads.get())) e.preventDefault();
 });
 
-/** Lee archivos y carpetas arrastrados, conservando su estructura. */
+/** Reads dragged files and folders, keeping their structure. */
 export async function readDrop(data: DataTransfer): Promise<{ path: string; file: File }[]> {
-  // Las entradas deben pedirse antes del primer await: después el navegador vacía `items`.
+  // Entries must be requested before the first await: afterwards the browser empties `items`.
   const entries = [...data.items].map((i) => i.webkitGetAsEntry()).filter((e) => e !== null);
   const out: { path: string; file: File }[] = [];
   const walk = async (entry: FileSystemEntry): Promise<void> => {

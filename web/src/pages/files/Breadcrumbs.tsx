@@ -1,10 +1,11 @@
 import { ChevronRight } from 'lucide-react';
+import { t } from '../../ui';
 
-/** Ruta de la carpeta actual; `folder` es "" o "a/b/". */
+/** Path of the current folder; `folder` is "" or "a/b/". */
 export function Breadcrumbs({ folder, onOpen }: { folder: string; onOpen: (path: string) => void }) {
   const segments = folder.split('/').filter(Boolean);
   return (
-    <nav aria-label="Current folder" className="flex min-w-0 flex-wrap items-center gap-1 text-sm font-semibold">
+    <nav aria-label={t('Current folder')} className="flex min-w-0 flex-wrap items-center gap-1 text-sm font-semibold">
       {['', ...segments].map((name, i) => {
         const last = i === segments.length;
         return (
@@ -16,7 +17,7 @@ export function Breadcrumbs({ folder, onOpen }: { folder: string; onOpen: (path:
               className={`rounded-md px-1.5 py-1 break-all ${last ? '' : 'muted hover:text-ink-900 dark:hover:text-white'}`}
               onClick={() => onOpen(segments.slice(0, i).map((s) => `${s}/`).join(''))}
             >
-              {name || 'Home'}
+              {name || t('Home')}
             </button>
           </span>
         );

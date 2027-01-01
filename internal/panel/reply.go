@@ -16,7 +16,7 @@ import (
 
 func done(w http.ResponseWriter) { w.WriteHeader(http.StatusNoContent) }
 
-// respond envía v, o el error si lo hubo.
+// respond sends v, or the error if there was one.
 func respond(w http.ResponseWriter, v any, err error) {
 	if err != nil {
 		fail(w, err)
@@ -25,7 +25,7 @@ func respond(w http.ResponseWriter, v any, err error) {
 	httpx.JSON(w, http.StatusOK, v)
 }
 
-// finish cierra una escritura sin respuesta: registra el cambio si salió bien.
+// finish closes a write with no response body: it logs the change if it went well.
 func finish(w http.ResponseWriter, status int, err error, msg string, args ...any) {
 	if err != nil {
 		fail(w, err)
@@ -35,7 +35,7 @@ func finish(w http.ResponseWriter, status int, err error, msg string, args ...an
 	w.WriteHeader(status)
 }
 
-// mapSlice convierte una lista a su forma JSON; nunca devuelve null.
+// mapSlice turns a list into its JSON shape; it never returns null.
 func mapSlice[T, U any](in []T, fn func(T) U) []U {
 	out := make([]U, 0, len(in))
 	for _, x := range in {
@@ -56,7 +56,7 @@ func fail(w http.ResponseWriter, err error) {
 	httpx.Error(w, status, msg)
 }
 
-// message distingue los errores que la persona puede corregir, que se muestran tal cual.
+// message tells apart the errors the person can fix, which are shown as is.
 func message(err error) (int, string) {
 	var he httpError
 	if errors.As(err, &he) {
@@ -91,6 +91,6 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 }
 
 func pathID(r *http.Request, name string) int64 {
-	n, _ := strconv.ParseInt(r.PathValue(name), 10, 64) // 0 no existe: acaba en 404
+	n, _ := strconv.ParseInt(r.PathValue(name), 10, 64) // 0 does not exist: it ends in 404
 	return n
 }

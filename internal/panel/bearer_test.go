@@ -19,20 +19,20 @@ func TestManagementTokens(t *testing.T) {
 	manage := a.token("/api/account/tokens", "manage")
 	files := a.token("/api/account/tokens", "")
 	e.login("ana").want(403, "POST", "/api/account/tokens", m{"name": "t", "scope": "manage"})
-	a.want(422, "POST", "/api/account/tokens", m{"name": "t", "scope": "todo"})
+	a.want(422, "POST", "/api/account/tokens", m{"name": "t", "scope": "everything"})
 
 	bot := e.anon()
 	bot.want(200, "GET", "/api/users", nil, read...)
 	bot.want(403, "POST", "/api/users", m{"username": "svc"}, read...)
 	bot.want(401, "GET", "/api/users", nil, files...)
-	bot.want(401, "GET", "/api/users", nil, "Authorization", "Bearer bga_inventado")
+	bot.want(401, "GET", "/api/users", nil, "Authorization", "Bearer bga_made_up")
 
-	// Lo que Dársena necesita: un usuario de API y su token de archivos.
+	// What Dársena needs: an API user and its file token.
 	bot.want(201, "POST", "/api/users", m{"username": "svc"}, manage...)
 	bot.want(201, "POST", "/api/users/4/tokens", m{"name": "app"}, manage...)
 
-	// Nada que deje un acceso de persona o de gestión más allá del propio token.
-	bot.want(403, "POST", "/api/users", m{"username": "otra", "password": pw}, manage...)
+	// Nothing that leaves access for a person or for management beyond the token itself.
+	bot.want(403, "POST", "/api/users", m{"username": "another", "password": pw}, manage...)
 	bot.want(403, "PUT", "/api/users/3/password", m{"password": pw + "x"}, manage...)
 	bot.want(403, "PATCH", "/api/users/3", m{"admin": true}, manage...)
 	bot.want(403, "POST", "/api/users/4/tokens", m{"name": "x", "scope": "manage"}, manage...)

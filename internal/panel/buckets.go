@@ -2,11 +2,13 @@ package panel
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"blobgate/internal/auth"
 	"blobgate/internal/domain"
 	"blobgate/internal/httpx"
+	"blobgate/internal/objects"
 )
 
 type bucketStore interface {
@@ -48,7 +50,7 @@ func (h *buckets) routes(r router) {
 
 func (h *buckets) list(w http.ResponseWriter, r *http.Request, _ domain.User) {
 	list, err := h.store.Buckets(r.Context())
-	// Sin la secret key: nunca sale del servidor.
+	// Without the secret key: it never leaves the server.
 	respond(w, mapSlice(list, func(b domain.Bucket) bucketJSON {
 		return bucketJSON{b.ID, b.Name, b.Endpoint, b.Region, b.Bucket, b.PathStyle, b.AccessKey, b.Apps}
 	}), err)
@@ -74,13 +76,23 @@ func (h *buckets) create(w http.ResponseWriter, r *http.Request, by domain.User)
 	finish(w, http.StatusCreated, err, "bucket registered", "by", by.Username, "bucket", in.Name)
 }
 
-// test muestra al admin el detalle del error: lo necesita para corregirlo.
+// test shows the admin the detail of the error: they need it to fix it.
 func (h *buckets) test(w http.ResponseWriter, r *http.Request, _ domain.User) {
-	ok, msg := true, "Listing, writing and deleting work."
+	reply := map[string]any{"ok": true, "message": "Listing, writing and deleting work."}
 	if err := h.storage.Test(r.Context(), pathID(r, "id")); err != nil {
-		ok, msg = false, "Failed to "+err.Error()
+		reply = failedTest(err)
 	}
-	httpx.JSON(w, http.StatusOK, map[string]any{"ok": ok, "message": msg})
+	httpx.JSON(w, http.StatusOK, reply)
+}
+
+// failedTest names the failed step apart from the detail, so the panel can translate the sentence.
+func failedTest(err error) map[string]any {
+	reply := map[string]any{"ok": false, "message": "Failed to " + err.Error()}
+	var check objects.CheckError
+	if errors.As(err, &check) {
+		reply["step"], reply["detail"] = check.Step, check.Err.Error()
+	}
+	return reply
 }
 
 func (h *buckets) credentials(w http.ResponseWriter, r *http.Request, by domain.User) {

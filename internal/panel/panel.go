@@ -1,4 +1,4 @@
-// Package panel sirve la interfaz web y la API JSON que utiliza.
+// Package panel serves the web interface and the JSON API it uses.
 package panel
 
 import (
@@ -12,8 +12,8 @@ import (
 	"blobgate/internal/httpx"
 )
 
-// Store es todo lo que el panel pide a la base de datos. Cada recurso declara
-// su parte y solo depende de ella.
+// Store is everything the panel asks of the database. Each resource declares
+// its part and depends only on it.
 type Store interface {
 	httpx.Pinger
 	sessionStore
@@ -26,18 +26,18 @@ type Store interface {
 	cdnStore
 }
 
-// Storage es lo que el panel pide al almacenamiento.
+// Storage is what the panel asks of storage.
 type Storage interface {
 	fileStorage
 	bucketStorage
 }
 
-// resource es una parte del panel que registra sus propias rutas.
+// resource is a part of the panel that registers its own routes.
 type resource interface {
 	routes(router)
 }
 
-// Deps es lo que el panel necesita de fuera.
+// Deps is what the panel needs from outside.
 type Deps struct {
 	Config   *config.Config
 	Store    Store
@@ -46,10 +46,10 @@ type Deps struct {
 	Settings Settings
 	Releases Releases
 	Version  string
-	UI       fs.FS // archivos compilados de la interfaz
+	UI       fs.FS // compiled files of the interface
 }
 
-// New crea el panel.
+// New creates the panel.
 func New(d Deps) (http.Handler, error) {
 	cfg, st, storage, c, ui := d.Config, d.Store, d.Storage, d.Cipher, d.UI
 	limit := auth.NewLimiter(15 * time.Minute)
@@ -76,7 +76,7 @@ func New(d Deps) (http.Handler, error) {
 		r.routes(routes)
 	}
 
-	// Rechaza peticiones que cambian datos y vienen de otro origen (CSRF).
+	// Rejects requests that change data and come from another origin (CSRF).
 	csrf := http.NewCrossOriginProtection()
 	if cfg.PublicURL != nil {
 		if err := csrf.AddTrustedOrigin(cfg.PublicURL.Scheme + "://" + cfg.PublicURL.Host); err != nil {

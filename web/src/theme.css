@@ -1,11 +1,11 @@
-/* Colores y tipografías de Blobgate: los comparten el panel y la web. */
+/* Blobgate's colors and typefaces: shared by the panel and the website. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-sans: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Gabarito Variable", var(--font-sans);
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
-  /* Neutros con tinte petróleo */
+  /* Neutrals with a petrol tint */
   --color-ink-50: #f3f8f6;
   --color-ink-100: #e6efec;
   --color-ink-200: #d2dfdb;
@@ -19,7 +19,7 @@
   --color-ink-950: #0a1917;
   --color-paper: #ecf3f0;
   --color-night: #0a1715;
-  /* Petróleo: enlaces, foco y estados activos. Azafrán: la acción principal. */
+  /* Petrol: links, focus and active states. Saffron: the main action. */
   --color-brand: #0c7c6a;
   --color-brand-dark: #086253;
   --color-brand-soft: #62d5bd;
@@ -58,7 +58,7 @@
   }
 }
 
-/* La portería: la ilustración de la puerta y la arcada bajo los títulos. */
+/* The gatehouse: the gate illustration and the arcade under the titles. */
 .gate-art { display: block; width: 100%; max-width: 15rem; height: auto; margin-inline: auto; color: var(--sl-color-accent); }
 .gate-art .blob { fill: var(--color-glow); }
 .gate-art .eyes { stroke: var(--color-ink-950); }

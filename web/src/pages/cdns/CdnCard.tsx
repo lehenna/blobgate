@@ -4,11 +4,11 @@ import { count } from '../../lib/format';
 import { keys } from '../../lib/queries';
 import type { Cdn } from '../../lib/types';
 import { useAction } from '../../lib/useAction';
-import { Badge, Button, CodeBox, ConfirmIconButton } from '../../ui';
+import { Badge, Button, CodeBox, ConfirmIconButton, t } from '../../ui';
 import { cacheModes } from './cacheModes';
 
 export function CdnCard({ cdn: c, onEdit }: { cdn: Cdn; onEdit: () => void }) {
-  const remove = useAction({ run: () => api.delete(`/cdns/${enc(c.slug)}`), refresh: [keys.cdns], success: 'CDN deleted' });
+  const remove = useAction({ run: () => api.delete(`/cdns/${enc(c.slug)}`), refresh: [keys.cdns], success: t('CDN deleted') });
   return (
     <li className="card flex flex-col gap-4 p-5">
       <div className="flex items-start justify-between gap-3">
@@ -25,15 +25,15 @@ export function CdnCard({ cdn: c, onEdit }: { cdn: Cdn; onEdit: () => void }) {
           </li>
         ))}
       </ul>
-      <p className="muted text-xs">{c.domain ? `Point your proxy for ${c.domain} to port 2564, keeping the Host header.` : 'Point your proxy to this address:'}</p>
-      <CodeBox text={c.domain ? `http://blobgate:2564   (Host: ${c.domain})` : `http://blobgate:2564/${c.slug}/`} label={`Copy address of ${c.name}`} />
+      <p className="muted text-xs">{c.domain ? t('Point your proxy for {domain} to port 2564, keeping the Host header.', { domain: c.domain }) : t('Point your proxy to this address:')}</p>
+      <CodeBox text={c.domain ? `http://blobgate:2564   (Host: ${c.domain})` : `http://blobgate:2564/${c.slug}/`} label={t('Copy address of {name}', { name: c.name })} />
       <div className="mt-auto flex items-center gap-2">
-        <Button small variant="outline" onClick={onEdit}><Pencil className="size-4" /> Edit</Button>
+        <Button small variant="outline" onClick={onEdit}><Pencil className="size-4" /> {t('Edit')}</Button>
         <span className="muted text-xs">{count(c.mounts.length, 'folder')}</span>
         <ConfirmIconButton
-          label={`Delete ${c.name}`}
+          label={t('Delete {name}', { name: c.name })}
           className="ml-auto"
-          question={{ title: 'Delete CDN', text: `“${c.name}” will stop serving. The files stay in the bucket.`, action: 'Delete CDN' }}
+          question={{ title: t('Delete CDN'), text: t('“{name}” will stop serving. The files stay in the bucket.', { name: c.name }), action: t('Delete CDN') }}
           onConfirm={() => remove.mutate()}
         >
           <Trash2 className="size-4" />

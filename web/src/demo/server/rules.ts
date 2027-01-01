@@ -1,4 +1,4 @@
-/* Las mismas reglas que valida el servidor, con sus mismos mensajes. */
+/* The same rules the server validates, with its same messages. */
 import { Fault } from './http.ts';
 
 const SLUG = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;

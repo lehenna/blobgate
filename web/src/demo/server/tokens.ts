@@ -22,7 +22,7 @@ export async function createToken({ state, json: body }: Call, userId: number, m
   if (days < 0 || days > 3650) throw new Fault('Expiration must be between 0 and 3650 days.');
   const name = String(input.name ?? '').trim();
   state.tokens.push({ id: state.nextId++, userId, name, scope, createdAt: now(), expiresAt: days ? now() + days * DAY : 0, lastUsed: 0 });
-  // No abre nada: la demo no tiene API que usarlo.
+  // It opens nothing: the demo has no API to use it on.
   const random = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   return json({ token: `${prefixes[scope]}${random}` }, 201);
 }

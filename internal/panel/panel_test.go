@@ -23,7 +23,7 @@ import (
 	"blobgate/internal/store/storetest"
 )
 
-const pw = "contraseña-de-prueba"
+const pw = "test-pássword"
 
 type env struct {
 	t    *testing.T
@@ -43,7 +43,7 @@ func check(t *testing.T, err error) {
 func setup(t *testing.T) *env {
 	t.Helper()
 	st := storetest.Open(t)
-	c, _ := auth.NewCipher("prueba")
+	c, _ := auth.NewCipher("test")
 	fake := s3test.New()
 	up := httptest.NewServer(fake)
 	ui := fstest.MapFS{"index.html": {Data: []byte("<title>UI</title>")}, "assets/a-123.js": {Data: []byte("1")}}
@@ -58,7 +58,7 @@ func setup(t *testing.T) *env {
 	t.Cleanup(func() { srv.Close(); up.Close(); st.Close() })
 	hash, err := auth.HashPassword(pw)
 	check(t, err)
-	for _, u := range []domain.User{{Username: "admin", Admin: true}, {Username: "gestora"}, {Username: "ana"}} {
+	for _, u := range []domain.User{{Username: "admin", Admin: true}, {Username: "manager"}, {Username: "ana"}} {
 		u.PasswordHash = hash
 		_, err := st.CreateUser(context.Background(), u)
 		check(t, err)
@@ -111,7 +111,7 @@ func (c client) want(status int, method, path string, body any, hdr ...string) s
 	c.e.t.Helper()
 	res, b := c.do(method, path, body, hdr...)
 	if res.StatusCode != status {
-		c.e.t.Errorf("%s %s = %d %s, se esperaba %d", method, path, res.StatusCode, b, status)
+		c.e.t.Errorf("%s %s = %d %s, expected %d", method, path, res.StatusCode, b, status)
 	}
 	return b
 }
@@ -121,60 +121,60 @@ type m = map[string]any
 func TestFullFlow(t *testing.T) {
 	e := setup(t)
 	a := e.login("admin")
-	a.want(201, "POST", "/api/buckets", m{"name": "OVH", "endpoint": e.s3ep, "region": "gra", "bucket": "b", "accessKey": "AK", "secret": "SECRETO", "pathStyle": true})
-	if b := a.want(200, "GET", "/api/buckets", nil); strings.Contains(b, "SECRETO") || !strings.Contains(b, `"pathStyle":true`) {
-		t.Error("lista de buckets", b)
+	a.want(201, "POST", "/api/buckets", m{"name": "OVH", "endpoint": e.s3ep, "region": "gra", "bucket": "b", "accessKey": "AK", "secret": "SECRET-KEY", "pathStyle": true})
+	if b := a.want(200, "GET", "/api/buckets", nil); strings.Contains(b, "SECRET-KEY") || !strings.Contains(b, `"pathStyle":true`) {
+		t.Error("bucket list", b)
 	}
 	if b := a.want(200, "POST", "/api/buckets/1/test", nil); !strings.Contains(b, `"ok":true`) {
 		t.Error(b)
 	}
 	if k := e.s3.Keys(); len(k) != 0 {
-		t.Error("la prueba de conexión dejó archivos", k)
+		t.Error("the connection test left files behind", k)
 	}
-	for _, s := range []string{"tienda", "blog"} {
+	for _, s := range []string{"shop", "blog"} {
 		a.want(201, "POST", "/api/apps", m{"slug": s, "name": "App " + s, "bucketId": 1})
 	}
-	if b := a.want(422, "POST", "/api/apps", m{"slug": "x", "bucketId": 1, "prefix": "tienda/fotos"}); !strings.Contains(b, "overlaps") {
+	if b := a.want(422, "POST", "/api/apps", m{"slug": "x", "bucketId": 1, "prefix": "shop/photos"}); !strings.Contains(b, "overlaps") {
 		t.Error(b)
 	}
 	a.want(422, "DELETE", "/api/buckets/1", nil)
-	a.want(204, "PUT", "/api/users/2/grants/tienda", m{"manage": true})
+	a.want(204, "PUT", "/api/users/2/grants/shop", m{"manage": true})
 	if b := a.want(200, "GET", "/api/users/2", nil); !strings.Contains(b, `"manage":true`) {
 		t.Error(b)
 	}
 
-	// La gestora reparte acceso en su app, sin poder conceder "manage".
-	g := e.login("gestora")
-	g.want(204, "PUT", "/api/apps/tienda/access/ana", m{"read": true, "write": true, "manage": true})
-	g.want(422, "PUT", "/api/apps/tienda/access/nadie", m{"read": true})
+	// The manager hands out access in their app, without being able to grant "manage".
+	g := e.login("manager")
+	g.want(204, "PUT", "/api/apps/shop/access/ana", m{"read": true, "write": true, "manage": true})
+	g.want(422, "PUT", "/api/apps/shop/access/nobody", m{"read": true})
 	g.want(404, "PUT", "/api/apps/blog/access/ana", m{"read": true})
 
 	u := e.login("ana")
-	if b := u.want(200, "GET", "/api/apps", nil); !strings.Contains(b, "App tienda") || strings.Contains(b, "blog") || strings.Contains(b, "OVH") {
-		t.Error("ana debe ver solo tienda y sin datos del bucket:", b)
+	if b := u.want(200, "GET", "/api/apps", nil); !strings.Contains(b, "App shop") || strings.Contains(b, "blog") || strings.Contains(b, "OVH") {
+		t.Error("ana must only see shop, with no bucket data:", b)
 	}
-	u.want(403, "PUT", "/api/apps/tienda/access/ana", m{"delete": true})
-	u.want(403, "GET", "/api/apps/tienda/access", nil)
+	u.want(403, "PUT", "/api/apps/shop/access/ana", m{"delete": true})
+	u.want(403, "GET", "/api/apps/shop/access", nil)
 
-	obj := "/api/apps/tienda/object?path=" + url.QueryEscape(`d/<b>"x".html`)
+	obj := "/api/apps/shop/object?path=" + url.QueryEscape(`d/<b>"x".html`)
 	u.want(201, "PUT", obj, "<script>1</script>", "Content-Type", "text/html")
-	u.want(400, "PUT", "/api/apps/tienda/object?path=../blog/x", "x")
+	u.want(400, "PUT", "/api/apps/shop/object?path=../blog/x", "x")
 	u.want(404, "PUT", "/api/apps/blog/object?path=x", "x")
 	res, _ := u.do("GET", obj, nil)
 	if !strings.HasPrefix(res.Header.Get("Content-Disposition"), "attachment") || res.Header.Get("X-Content-Type-Options") != "nosniff" {
-		t.Error("la descarga podría ejecutarse en el panel", res.Header)
+		t.Error("the download could run inside the panel", res.Header)
 	}
 	u.want(403, "DELETE", obj, nil)
 
-	a.want(204, "PATCH", "/api/apps/tienda", m{"active": false})
-	u.want(404, "GET", "/api/apps/tienda/files", nil)
-	a.want(204, "DELETE", "/api/apps/tienda", nil)
+	a.want(204, "PATCH", "/api/apps/shop", m{"active": false})
+	u.want(404, "GET", "/api/apps/shop/files", nil)
+	a.want(204, "DELETE", "/api/apps/shop", nil)
 	if len(e.s3.Keys()) != 1 {
-		t.Error("eliminar una app no debe tocar los archivos")
+		t.Error("deleting an app must not touch the files")
 	}
 }
 
-// Todas las rutas de administración deben rechazar a quien no es admin.
+// Every administration route must reject whoever is not an admin.
 func TestAdminOnly(t *testing.T) {
 	e := setup(t)
 	u, anon := e.login("ana"), e.anon()
@@ -199,27 +199,27 @@ func TestTokens(t *testing.T) {
 		t.Fatal(u, err)
 	}
 	if b := a.want(200, "GET", "/api/users/3", nil); strings.Contains(b, out.Token) || !strings.Contains(b, `"name":"t"`) {
-		t.Error("el token se vuelve a mostrar o no aparece en la lista")
+		t.Error("the token is shown again or is missing from the list")
 	}
 	a.want(422, "POST", "/api/users/3/tokens", m{"name": "", "days": 0})
 	a.want(422, "POST", "/api/users/3/tokens", m{"name": "x", "days": -1})
-	e.login("gestora").want(404, "DELETE", "/api/account/tokens/1", nil) // token ajeno
+	e.login("manager").want(404, "DELETE", "/api/account/tokens/1", nil) // someone else's token
 	e.login("ana").want(204, "DELETE", "/api/account/tokens/1", nil)
 }
 
 func TestSessionSecurity(t *testing.T) {
 	e := setup(t)
 	a := e.login("admin")
-	for _, method := range []string{"POST", "DELETE"} { // CSRF: petición desde otra web
-		a.want(403, method, "/api/users/3", m{}, "Origin", "https://malo.test")
+	for _, method := range []string{"POST", "DELETE"} { // CSRF: request from another website
+		a.want(403, method, "/api/users/3", m{}, "Origin", "https://evil.test")
 		a.want(403, method, "/api/users/3", m{}, "Sec-Fetch-Site", "cross-site")
 	}
 	a.want(422, "PATCH", "/api/users/1", m{"admin": false})
 	a.want(422, "DELETE", "/api/users/1", nil)
 
 	u, other := e.login("ana"), e.login("ana")
-	u.want(422, "PUT", "/api/account/password", m{"current": "incorrecta", "password": pw + "2"})
-	u.want(422, "PUT", "/api/account/password", m{"current": pw, "password": "corta"})
+	u.want(422, "PUT", "/api/account/password", m{"current": "incorrect", "password": pw + "2"})
+	u.want(422, "PUT", "/api/account/password", m{"current": pw, "password": "short"})
 	u.want(204, "PUT", "/api/account/password", m{"current": pw, "password": pw + "2"})
 	u.want(200, "GET", "/api/session", nil)
 	other.want(401, "GET", "/api/session", nil)
@@ -233,19 +233,19 @@ func TestLoginLimit(t *testing.T) {
 	e := setup(t)
 	c := e.anon()
 	for range 8 {
-		c.want(401, "POST", "/api/login", m{"username": "ana", "password": "incorrecta"})
+		c.want(401, "POST", "/api/login", m{"username": "ana", "password": "incorrect"})
 	}
 	c.want(429, "POST", "/api/login", m{"username": "ana", "password": pw})
-	e.login("gestora") // los demás no quedan bloqueados
+	e.login("manager") // the others are not locked out
 	_, err := e.st.CreateUser(context.Background(), domain.User{Username: "svc"})
 	check(t, err)
-	c.want(401, "POST", "/api/login", m{"username": "svc", "password": ""}) // "solo API"
+	c.want(401, "POST", "/api/login", m{"username": "svc", "password": ""}) // "API only"
 }
 
 func TestServesUI(t *testing.T) {
 	e := setup(t)
 	c := e.anon()
-	for _, p := range []string{"/", "/apps/tienda", "/index.html"} {
+	for _, p := range []string{"/", "/apps/shop", "/index.html"} {
 		if b := c.want(200, "GET", p, nil); !strings.Contains(b, "UI") {
 			t.Error(p, b)
 		}
@@ -254,8 +254,8 @@ func TestServesUI(t *testing.T) {
 	if !strings.Contains(res.Header.Get("Cache-Control"), "immutable") {
 		t.Error(res.Header)
 	}
-	c.want(404, "GET", "/assets/viejo.js", nil)
-	c.want(404, "GET", "/api/nada", nil)
+	c.want(404, "GET", "/assets/old.js", nil)
+	c.want(404, "GET", "/api/nothing", nil)
 }
 
 func TestCDNs(t *testing.T) {
@@ -266,9 +266,9 @@ func TestCDNs(t *testing.T) {
 	cdn := map[string]any{"slug": "web", "domain": "cdn.example.com", "mounts": []map[string]string{{"path": "/img/", "app": "shop", "folder": "public"}}}
 	e.login("ana").want(403, "GET", "/api/cdns", nil)
 	admin.want(201, "POST", "/api/cdns", cdn)
-	admin.want(422, "POST", "/api/cdns", cdn) // identificador repetido
-	cdn["slug"] = "otro"
-	admin.want(422, "POST", "/api/cdns", cdn) // dominio repetido
+	admin.want(422, "POST", "/api/cdns", cdn) // repeated identifier
+	cdn["slug"] = "other"
+	admin.want(422, "POST", "/api/cdns", cdn) // repeated domain
 	cdn["domain"], cdn["mounts"] = "", []map[string]string{{"app": "nope"}}
 	admin.want(422, "POST", "/api/cdns", cdn)
 	cdn["mounts"] = []map[string]string{{"app": "shop", "folder": "../x"}}
@@ -278,7 +278,7 @@ func TestCDNs(t *testing.T) {
 	_, body := admin.do("GET", "/api/cdns", nil)
 	for _, part := range []string{`"listening":false`, `"enabled":true`, `"slug":"web"`, `"cache":"revalidate"`, `"burst":60`, `"mounts":[{"path":"","app":"shop","folder":""}]`} {
 		if !strings.Contains(body, part) {
-			t.Fatalf("falta %s en %s", part, body)
+			t.Fatalf("missing %s in %s", part, body)
 		}
 	}
 	admin.want(204, "DELETE", "/api/cdns/web", nil)
@@ -294,7 +294,7 @@ func TestSystem(t *testing.T) {
 		_, body := admin.do(method, path, nil)
 		for _, part := range parts {
 			if !strings.Contains(body, part) {
-				t.Fatalf("falta %s en %s", part, body)
+				t.Fatalf("missing %s in %s", part, body)
 			}
 		}
 	}

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useParams, Link } from 'react-router';
 import { api } from '../../lib/api';
 import type { User, UserDetail } from '../../lib/types';
-import { BackLink, Badge, List, Query, Section } from '../../ui';
+import { BackLink, Badge, List, Query, Section, t } from '../../ui';
 import { PermRow, useSavePerm } from '../permissions';
 import { Tokens } from '../Tokens';
 import { AccountSettings } from './AccountSettings';
@@ -17,7 +17,7 @@ export function UserPage({ me }: { me: User }) {
     <Query query={detail}>
       {({ user, grants, tokens }) => (
         <>
-          <BackLink to="/users">Users</BackLink>
+          <BackLink to="/users">{t('Users')}</BackLink>
           <div className="mt-2 mb-6 flex flex-wrap items-center gap-3">
             <h1 className="arcade text-3xl font-extrabold tracking-tight break-all">{user.username}</h1>
             <UserBadges user={user} />
@@ -34,8 +34,8 @@ export function UserPage({ me }: { me: User }) {
 }
 
 function permissionsNote(user: User, apps: number) {
-  if (user.admin) return 'Admin: has full access to every app.';
-  if (apps === 0) return 'No apps yet.';
+  if (user.admin) return t('Admin: has full access to every app.');
+  if (apps === 0) return t('No apps yet.');
 }
 
 function Permissions({ user, grants, url, queryKey }: { user: User; grants: UserDetail['grants']; url: string; queryKey: string[] }) {
@@ -45,7 +45,7 @@ function Permissions({ user, grants, url, queryKey }: { user: User; grants: User
   }));
   const note = permissionsNote(user, grants.length);
   return (
-    <Section title="Permissions by app" text={user.admin ? undefined : 'Changes are saved immediately. “Manage” lets them give access to other users.'}>
+    <Section title={t('Permissions by app')} text={user.admin ? undefined : t('Changes are saved immediately. “Manage” lets them give access to other users.')}>
       {note && <p className="muted px-5 py-6 text-sm">{note}</p>}
       {!note && (
         <List>
@@ -57,7 +57,7 @@ function Permissions({ user, grants, url, queryKey }: { user: User; grants: User
               title={
                 <span className="flex flex-wrap items-center gap-2 text-sm font-bold">
                   <Link to={`/apps/${g.slug}`} className="hover:underline">{g.name}</Link>
-                  {!g.active && <Badge tone="red">inactive</Badge>}
+                  {!g.active && <Badge tone="red">{t('inactive')}</Badge>}
                 </span>
               }
             />

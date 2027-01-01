@@ -8,7 +8,7 @@ import { onUploadDone } from './lib/uploads';
 import { Root } from './Root';
 import './style.css';
 
-// Si la sesión caduca en cualquier petición, se vuelve a la pantalla de entrada.
+// If the session expires on any request, go back to the sign-in screen.
 const onError = (e: Error, key?: unknown) => {
   if (e instanceof ApiError && e.status === 401 && key !== 'login') setSession(client, null);
 };
@@ -21,7 +21,7 @@ const client: QueryClient = new QueryClient({
 });
 onUploadDone((app) => client.invalidateQueries({ queryKey: ['files', app] }));
 
-// La demo vive en un sitio estático, sin servidor que entienda las rutas.
+// The demo lives on a static site, with no server that understands the routes.
 const Router = import.meta.env.MODE === 'demo' ? HashRouter : BrowserRouter;
 
 createRoot(document.getElementById('root')!).render(

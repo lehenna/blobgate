@@ -18,7 +18,7 @@ type cdnStore interface {
 type cdns struct {
 	store     cdnStore
 	settings  interface{ Values() settings.Values }
-	listening bool // si la instalación abrió el puerto de los CDN
+	listening bool // whether the installation opened the CDN port
 }
 
 func (h *cdns) routes(r router) {

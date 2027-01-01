@@ -3,7 +3,7 @@ import { api, enc } from '../../lib/api';
 import { keys } from '../../lib/queries';
 import type { App } from '../../lib/types';
 import { useAction } from '../../lib/useAction';
-import { ConfirmButton, SettingRow, Switch } from '../../ui';
+import { ConfirmButton, SettingRow, Switch, t } from '../../ui';
 
 export function AppSettings({ app }: { app: App }) {
   const navigate = useNavigate();
@@ -13,22 +13,22 @@ export function AppSettings({ app }: { app: App }) {
     run: () => api.delete(url),
     leave: () => navigate('/'),
     refresh: [keys.apps, keys.buckets],
-    success: 'App deleted',
+    success: t('App deleted'),
   });
   return (
     <div className="card divide-y divide-ink-200 dark:divide-ink-800">
-      <SettingRow title={app.active ? 'App active' : 'App inactive'} text="While inactive, nobody can use its files, from the panel, the API or a CDN.">
-        <Switch label="Active" checked={app.active} disabled={toggle.isPending} onChange={(e) => toggle.mutate(e.target.checked)} />
+      <SettingRow title={app.active ? t('App active') : t('App inactive')} text={t('While inactive, nobody can use its files, from the panel, the API or a CDN.')}>
+        <Switch label={t('Active')} checked={app.active} disabled={toggle.isPending} onChange={(e) => toggle.mutate(e.target.checked)} />
       </SettingRow>
-      <SettingRow title="Delete app" text="Removes the app and its permissions. The files stay in the bucket.">
+      <SettingRow title={t('Delete app')} text={t('Removes the app and its permissions. The files stay in the bucket.')}>
         <ConfirmButton
           variant="danger"
           small
           busy={remove.isPending}
-          question={{ title: 'Delete app', text: `“${app.name}” and its permissions will be deleted. The files will stay in the bucket.`, action: 'Delete app' }}
+          question={{ title: t('Delete app'), text: t('“{name}” and its permissions will be deleted. The files will stay in the bucket.', { name: app.name }), action: t('Delete app') }}
           onConfirm={() => remove.mutate()}
         >
-          Delete app
+          {t('Delete app')}
         </ConfirmButton>
       </SettingRow>
     </div>

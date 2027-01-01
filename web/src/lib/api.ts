@@ -1,24 +1,27 @@
+import { t } from '../ui/i18n';
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
   }
 }
 
-const offline = 'Could not connect to the server.';
+const offline = () => t('Could not connect to the server.');
 
 function serverMessage(body: string): string | undefined {
   try {
     return (JSON.parse(body) as { error?: string }).error;
   } catch {
-    return undefined; // un proxy puede responder con HTML
+    return undefined; // a proxy may answer with HTML
   }
 }
 
 export function errorFrom(status: number, body: string): ApiError {
   const error = serverMessage(body);
-  if (error) return new ApiError(status, error);
-  if (status === 413) return new ApiError(status, 'The file exceeds the limit of the server or the proxy.');
-  return new ApiError(status, status ? `Server error ${status}.` : offline);
+  // The server answers with fixed English sentences, which are also the keys of the dictionaries.
+  if (error) return new ApiError(status, t(error));
+  if (status === 413) return new ApiError(status, t('The file exceeds the limit of the server or the proxy.'));
+  return new ApiError(status, status ? t('Server error {status}.', { status }) : offline());
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -27,7 +30,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   }).catch(() => {
-    throw new ApiError(0, offline);
+    throw new ApiError(0, offline());
   });
   const text = await res.text();
   if (!res.ok) throw errorFrom(res.status, text);

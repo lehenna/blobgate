@@ -12,7 +12,7 @@ import { useAction } from './lib/useAction';
 import { AppPage } from './pages/apps/AppPage';
 import { AppsPage } from './pages/apps/AppsPage';
 import { Login } from './pages/Login';
-import { Feedback, IconButton, Loading, Problem, ThemeToggle } from './ui';
+import { Feedback, IconButton, Loading, Problem, t, ThemeToggle } from './ui';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { Arches, logo } from './ui/identity';
 import { UploadTray } from './UploadTray';
@@ -63,7 +63,7 @@ const linkClass = ({ isActive: on }: { isActive: boolean }) =>
 function Shell({ user }: { user: User }) {
   const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0); // sin devolverlo: en algunos navegadores es una promesa
+    window.scrollTo(0, 0); // without returning it: in some browsers it is a promise
   }, [pathname]);
   const client = useQueryClient();
   const logout = useAction({
@@ -74,7 +74,7 @@ function Shell({ user }: { user: User }) {
     },
   });
   const leave = async () => {
-    if (isActive(uploads.get()) && !(await ask({ title: 'Uploads in progress', text: 'If you sign out now, they will be canceled.', action: 'Sign out' }))) return;
+    if (isActive(uploads.get()) && !(await ask({ title: t('Uploads in progress'), text: t('If you sign out now, they will be canceled.'), action: t('Sign out') }))) return;
     logout.mutate();
   };
   return (
@@ -87,30 +87,30 @@ function Shell({ user }: { user: User }) {
             Blobgate
           </NavLink>
           {user.admin && (
-            <nav aria-label="Main" className="order-last flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
+            <nav aria-label={t('Main')} className="order-last flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
               <NavLink to="/" end={!pathname.startsWith('/apps')} className={({ isActive: on }) => linkClass({ isActive: on || pathname.startsWith('/apps') })}>
-                <Boxes className="size-4" /> Apps
+                <Boxes className="size-4" /> {t('Apps')}
               </NavLink>
               <NavLink to="/users" className={linkClass}>
-                <Users className="size-4" /> Users
+                <Users className="size-4" /> {t('Users')}
               </NavLink>
               <NavLink to="/cdns" className={linkClass}>
-                <Globe className="size-4" /> CDN
+                <Globe className="size-4" /> {t('CDN')}
               </NavLink>
               <NavLink to="/buckets" className={linkClass}>
-                <Database className="size-4" /> Buckets
+                <Database className="size-4" /> {t('Buckets')}
               </NavLink>
               <NavLink to="/settings" className={linkClass}>
-                <Settings className="size-4" /> Settings
+                <Settings className="size-4" /> {t('Settings')}
               </NavLink>
             </nav>
           )}
           <div className="flex items-center gap-1">
-            <NavLink to="/account" className={linkClass} data-tip="My account">
+            <NavLink to="/account" className={linkClass} data-tip={t('My account')}>
               {user.username}
             </NavLink>
             <ThemeToggle />
-            <IconButton label="Sign out" onClick={leave} disabled={logout.isPending}>
+            <IconButton label={t('Sign out')} onClick={leave} disabled={logout.isPending}>
               <LogOut className="size-4" />
             </IconButton>
           </div>

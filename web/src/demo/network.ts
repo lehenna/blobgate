@@ -1,6 +1,6 @@
 /*
- * Sustituye la red del navegador para las rutas de la API: el panel no sabe que
- * está en una demo. Todo lo demás pasa sin tocar.
+ * Replaces the browser's network for the API routes: the panel does not know it
+ * is in a demo. Everything else passes through untouched.
  */
 import type { createServer } from './server/index.ts';
 
@@ -12,7 +12,7 @@ const apiPath = (url: string) => {
   return at < 0 ? undefined : pathname.slice(at + 4) + search;
 };
 
-/** Un instante de espera, para que se vean los estados de carga y el progreso. */
+/** A short wait, so loading states and progress can be seen. */
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function installNetwork(server: Server) {
@@ -28,7 +28,7 @@ export function installNetwork(server: Server) {
     return new Response(reply.body ?? null, { status: reply.status, headers: reply.type ? { 'Content-Type': reply.type } : {} });
   };
 
-  // Las subidas usan XMLHttpRequest para saber el progreso.
+  // Uploads use XMLHttpRequest to know the progress.
   class DemoRequest {
     status = 0;
     responseText = '';
@@ -64,7 +64,7 @@ export function installNetwork(server: Server) {
   }
   window.XMLHttpRequest = DemoRequest as unknown as typeof XMLHttpRequest;
 
-  // Un enlace de descarga iría al servidor: se sirve desde la memoria.
+  // A download link would go to the server: it is served from memory.
   document.addEventListener(
     'click',
     async (e) => {

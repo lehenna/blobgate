@@ -2,7 +2,7 @@ import { ConfirmDialog, Feedback as Effects, Toaster } from '@sillarui/react';
 import { question, type Pending } from '../lib/feedback';
 import { useModal } from './modal';
 
-/** Efectos, avisos y la pregunta de confirmación: uno por página. */
+/** Effects, toasts and the confirmation question: one per page. */
 export function Feedback() {
   const pending = question.use();
   return (

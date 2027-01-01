@@ -32,7 +32,7 @@ export function BackLink({ to, children }: { to: string; children: ReactNode }) 
   );
 }
 
-/** Tarjeta con título y, debajo, su contenido. */
+/** Card with a title and, below, its content. */
 export function Section({ title, text, action, children }: { title: string; text?: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
     <section className="card">
@@ -48,7 +48,7 @@ export function Section({ title, text, action, children }: { title: string; text
   );
 }
 
-/** Un ajuste: qué es a la izquierda y su control a la derecha. */
+/** A setting: what it is on the left and its control on the right. */
 export function SettingRow({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 p-5">

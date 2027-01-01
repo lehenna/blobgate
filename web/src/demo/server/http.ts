@@ -1,6 +1,6 @@
 /*
- * El esqueleto del servidor simulado: peticiones, respuestas, errores y rutas.
- * No toca el navegador, así que la prueba de contrato lo ejecuta en Node.
+ * The skeleton of the simulated server: requests, responses, errors and routes.
+ * It does not touch the browser, so the contract test runs it in Node.
  */
 import type { State, UserRecord } from './state.ts';
 
@@ -12,7 +12,7 @@ export interface Reply {
 
 export interface Call {
   state: State;
-  /** Quien ha iniciado sesión; en las rutas públicas puede no haber nadie. */
+  /** Who is signed in; on public routes there may be nobody. */
   user: UserRecord;
   params: Record<string, string>;
   query: URLSearchParams;
@@ -21,7 +21,7 @@ export interface Call {
   json: <T>() => Promise<T>;
 }
 
-/** Error que la persona ve tal cual, como en el servidor. */
+/** Error the person sees as is, as on the server. */
 export class Fault extends Error {
   status: number;
   constructor(message: string, status = 422) {
@@ -50,7 +50,7 @@ export const route = (pattern: string, guard: Guard, run: Route['run']): Route =
   return { method, path, guard, run };
 };
 
-/** Compara "/apps/{app}/files" con una ruta real y devuelve sus partes. */
+/** Matches "/apps/{app}/files" against a real path and returns its parts. */
 export function match(pattern: string, path: string): Record<string, string> | undefined {
   const want = pattern.split('/');
   const got = path.split('/');

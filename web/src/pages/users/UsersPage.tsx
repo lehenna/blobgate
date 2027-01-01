@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { matches } from '../../lib/format';
 import { useUsers } from '../../lib/queries';
-import { Button, PageHeader, Query, SearchInput } from '../../ui';
+import { Button, PageHeader, Query, SearchInput, t } from '../../ui';
 import { CreateUser } from './CreateUser';
 import { UserBadges } from './UserBadges';
 
@@ -14,14 +14,14 @@ export function UsersPage() {
   const shown = users.data?.filter((u) => matches(search, u.username)) ?? [];
   return (
     <>
-      <PageHeader title="Users" text="People who sign in to the panel and applications that use the API.">
-        <Button onClick={() => setCreating(true)}><UserPlus className="size-4" /> New user</Button>
+      <PageHeader title={t('Users')} text={t('People who sign in to the panel and applications that use the API.')}>
+        <Button onClick={() => setCreating(true)}><UserPlus className="size-4" /> {t('New user')}</Button>
       </PageHeader>
       <Query query={users}>
         {() => (
           <>
-            <SearchInput label="Search users" value={search} onChange={setSearch} />
-            {shown.length === 0 && <p className="muted">No user matches “{search}”.</p>}
+            <SearchInput label={t('Search users')} value={search} onChange={setSearch} />
+            {shown.length === 0 && <p className="muted">{t('No user matches “{search}”.', { search })}</p>}
             {shown.length > 0 && (
             <ul className="card divide-y divide-ink-200 overflow-hidden dark:divide-ink-800">
               {shown.map((u) => (

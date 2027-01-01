@@ -1,9 +1,10 @@
 import { TriangleAlert } from 'lucide-react';
 import { Component, type ReactNode } from 'react';
 import { Button } from './Button';
+import { t } from './i18n';
 import { Empty } from './states';
 
-/** Evita la página en blanco si falla una pantalla o falta un archivo tras actualizar Blobgate. */
+/** Avoids a blank page if a screen fails or a file is missing after updating Blobgate. */
 export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -12,9 +13,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <Empty icon={<TriangleAlert />} title="This screen has failed">
-        <p>Reload the page. If it happens again, check the browser console.</p>
-        <Button small onClick={() => location.reload()}>Reload</Button>
+      <Empty icon={<TriangleAlert />} title={t('This screen has failed')}>
+        <p>{t('Reload the page. If it happens again, check the browser console.')}</p>
+        <Button small onClick={() => location.reload()}>{t('Reload')}</Button>
       </Empty>
     );
   }

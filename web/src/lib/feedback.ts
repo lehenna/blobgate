@@ -1,6 +1,6 @@
 import { createStore } from './store';
 import { toast as show } from '../ui';
-
+import { t } from '../ui/i18n';
 
 export function toast(text: string, error = false, sound?: string) {
   show(text, { tone: error ? 'danger' : 'success', duration: error ? 7000 : 3000, sound });
@@ -21,14 +21,14 @@ export async function copy(text: string) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
-    // Sin HTTPS el navegador no ofrece el portapapeles moderno.
+    // Without HTTPS the browser does not offer the modern clipboard.
     const area = document.createElement('textarea');
     area.value = text;
     (document.querySelector('dialog[open]') ?? document.body).append(area);
     area.select();
     const ok = document.execCommand('copy');
     area.remove();
-    if (!ok) return toast('Could not copy. Select the text by hand.', true);
+    if (!ok) return toast(t('Could not copy. Select the text by hand.'), true);
   }
-  toast('Copied', false, 'copy');
+  toast(t('Copied'), false, 'copy');
 }

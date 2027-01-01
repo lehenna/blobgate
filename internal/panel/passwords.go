@@ -13,8 +13,8 @@ type passwordStore interface {
 	SetPassword(ctx context.Context, id int64, hash string) error
 }
 
-// setPassword cambia la contraseña y cierra las sesiones de ese usuario, salvo
-// la actual si es la suya.
+// setPassword changes the password and closes that user's sessions, except
+// the current one when it is their own.
 func setPassword(w http.ResponseWriter, r *http.Request, st passwordStore, s *sessions, by domain.User, userID int64, pw string) {
 	h, err := auth.HashPassword(pw)
 	if err == nil {

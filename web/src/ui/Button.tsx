@@ -20,7 +20,7 @@ const confirmed = async (question: Question, run: () => void) => (await ask(ques
 
 type Confirm = { question: Question; onConfirm: () => void };
 
-/** Botón que pregunta antes de hacer algo que no tiene vuelta atrás. */
+/** Button that asks before doing something that cannot be undone. */
 export function ConfirmButton({ question, onConfirm, ...rest }: ButtonProps & Confirm) {
   return <Button onClick={() => confirmed(question, onConfirm)} {...rest} />;
 }

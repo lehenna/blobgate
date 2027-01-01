@@ -15,7 +15,7 @@ const target = ({ state, params }: Call) => {
   return user;
 };
 
-/** Siempre tiene que quedar alguien que pueda administrar. */
+/** There must always be someone left who can administer. */
 function keepAnAdmin(users: UserRecord[]) {
   if (!users.some((u) => u.admin && u.active && u.password)) throw new Fault('At least one active admin with a password must remain.');
 }

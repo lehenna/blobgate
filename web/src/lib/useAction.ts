@@ -3,18 +3,18 @@ import { toast, toastError } from './feedback';
 
 interface Action<V, R> {
   run: (value: V) => Promise<R>;
-  /** Consultas que quedan antiguas al terminar. */
+  /** Queries that become stale when it finishes. */
   refresh?: QueryKey[];
-  /** Aviso al terminar bien. */
+  /** Toast when it goes well. */
   success?: string;
-  /** Antes de refrescar: para salir de una pantalla cuyo contenido va a desaparecer. */
+  /** Before refreshing: to leave a screen whose content is about to disappear. */
   leave?: () => void;
   done?: (result: R, value: V) => void;
-  /** El error lo muestra un formulario, no un aviso. */
+  /** A form shows the error, not a toast. */
   inForm?: boolean;
 }
 
-/** Cambio en el servidor con lo que casi siempre le acompaña. */
+/** A server change with what almost always goes with it. */
 export function useAction<V = void, R = unknown>({ run, refresh = [], success, leave, done, inForm }: Action<V, R>) {
   const client = useQueryClient();
   return useMutation<R, Error, V>({

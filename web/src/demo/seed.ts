@@ -1,4 +1,4 @@
-/* Datos de ejemplo, creados por las mismas rutas que usa el panel. */
+/* Sample data, created through the same routes the panel uses. */
 import type { createServer } from './server/index.ts';
 
 type Server = ReturnType<typeof createServer>;

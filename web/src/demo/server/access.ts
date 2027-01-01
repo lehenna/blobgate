@@ -18,7 +18,7 @@ export function saveGrant(state: State, userId: number, appId: number, perm: Per
   else state.grants.delete(key);
 }
 
-/** La app activa de la URL, si quien pide tiene el permiso. */
+/** The active app of the URL, if whoever asks has the permission. */
 export function authorize({ state, user, params }: Call, needed: keyof Perm) {
   const app = state.apps.find((a) => a.slug === params.app);
   if (!app || !app.active) throw notFound();

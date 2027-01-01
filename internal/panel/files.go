@@ -27,7 +27,7 @@ type files struct {
 
 type appHandler func(http.ResponseWriter, *http.Request, domain.User, domain.App)
 
-// withApp carga la app de la URL y exige un permiso sobre ella.
+// withApp loads the app of the URL and requires a permission on it.
 func withApp(st domain.AppFinder, allowed func(access.Perm) bool, next appHandler) handler {
 	return func(w http.ResponseWriter, r *http.Request, u domain.User) {
 		app, err := domain.Authorize(r.Context(), st, u, r.PathValue("app"), allowed)
@@ -54,7 +54,7 @@ func (h *files) list(w http.ResponseWriter, r *http.Request, _ domain.User, app 
 
 func (h *files) download(w http.ResponseWriter, r *http.Request, _ domain.User, app domain.App) {
 	path := r.URL.Query().Get("path")
-	// Siempre como adjunto: un HTML subido no debe ejecutarse en el panel.
+	// Always as an attachment: an uploaded HTML must not run in the panel.
 	name := path[strings.LastIndex(path, "/")+1:]
 	w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": name}))
 	if err := httpx.Send(w, r, h.storage, app, path, "private, no-cache"); err != nil {
