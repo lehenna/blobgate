@@ -3,6 +3,7 @@ import { Spinner } from '@sillarui/react';
 import { CircleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from './Button';
+import { t } from './i18n';
 import { GateArt } from './identity';
 
 export function Empty({ icon, title, children }: { icon?: ReactNode; title: string; children?: ReactNode }) {
@@ -28,14 +29,14 @@ export function Problem({ error, retry }: { error: Error; retry?: () => void }) 
     <Empty icon={<CircleAlert />} title={error.message}>
       {retry && (
         <Button variant="outline" small onClick={retry}>
-          Retry
+          {t('Retry')}
         </Button>
       )}
     </Empty>
   );
 }
 
-/** Carga y error de una consulta; el contenido solo recibe datos. */
+/** Loading and error of a query; the content only receives data. */
 export function Query<T>({ query, children }: { query: UseQueryResult<T>; children: (data: T) => ReactNode }) {
   if (query.isPending) return <Loading />;
   if (query.error) return <Problem error={query.error} retry={query.refetch} />;

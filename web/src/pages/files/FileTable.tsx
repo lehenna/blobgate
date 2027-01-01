@@ -3,7 +3,7 @@ import { downloadURL } from '../../lib/api';
 import { copy } from '../../lib/feedback';
 import { baseName, formatBytes, formatDate } from '../../lib/format';
 import type { App, FileObject } from '../../lib/types';
-import { Checkbox, IconButton } from '../../ui';
+import { Checkbox, IconButton, t } from '../../ui';
 import { canPreview, iconFor } from './kinds';
 
 const rowHover = 'hover:bg-ink-50 dark:hover:bg-ink-800/40';
@@ -34,13 +34,13 @@ export function FileTable({ app, folders, objects, selected, onSelect, onOpen, .
           <tr>
             {del && (
               <th className="w-11 pl-4">
-                <Checkbox className="check-only" label="Select all files" checked={allSelected} disabled={objects.length === 0} onChange={() => onSelect(allSelected ? new Set() : new Set(objects.map((o) => o.path)))} />
+                <Checkbox className="check-only" label={t('Select all files')} checked={allSelected} disabled={objects.length === 0} onChange={() => onSelect(allSelected ? new Set() : new Set(objects.map((o) => o.path)))} />
               </th>
             )}
-            <th className="px-4 py-3 font-semibold">Name</th>
-            <th className="hidden w-28 px-4 font-semibold sm:table-cell">Size</th>
-            <th className="hidden w-52 px-4 font-semibold md:table-cell">Modified</th>
-            <th className={del ? 'w-24 sm:w-32' : 'w-14 sm:w-24'}><span className="sr-only">Actions</span></th>
+            <th className="px-4 py-3 font-semibold">{t('Name')}</th>
+            <th className="hidden w-28 px-4 font-semibold sm:table-cell">{t('Size')}</th>
+            <th className="hidden w-52 px-4 font-semibold md:table-cell">{t('Modified')}</th>
+            <th className={del ? 'w-24 sm:w-32' : 'w-14 sm:w-24'}><span className="sr-only">{t('Actions')}</span></th>
           </tr>
         </thead>
         <tbody className="divide-y divide-ink-200 dark:divide-ink-800">
@@ -76,7 +76,7 @@ function FileRow({ app, file, selected, onToggle, onPreview, onDelete }: RowProp
   const label = <><Icon className="size-5 shrink-0 text-ink-400" aria-hidden /> <span className="truncate">{name}</span></>;
   return (
     <tr className={selected ? 'bg-brand/10' : rowHover}>
-      {del && <td className="pl-4"><Checkbox className="check-only" label={`Select ${name}`} checked={selected} onChange={onToggle} /></td>}
+      {del && <td className="pl-4"><Checkbox className="check-only" label={t('Select {name}', { name })} checked={selected} onChange={onToggle} /></td>}
       <td className="px-4">
         {canPreview(file) ? (
           <button type="button" className="flex w-full items-center gap-3 py-3 text-left hover:underline" onClick={() => onPreview(file)}>{label}</button>
@@ -88,9 +88,9 @@ function FileRow({ app, file, selected, onToggle, onPreview, onDelete }: RowProp
       <td className="muted hidden px-4 whitespace-nowrap md:table-cell">{formatDate(file.last_modified)}</td>
       <td className="pr-2">
         <div className="flex justify-end">
-          <IconButton className="max-sm:hidden" label={`Copy the path of ${name}`} onClick={() => copy(file.path)}><Copy className="size-4" /></IconButton>
-          <IconButton label={`Download ${name}`} href={url} download><Download className="size-4" /></IconButton>
-          {del && <IconButton label={`Delete ${name}`} danger onClick={() => onDelete([file.path])}><Trash2 className="size-4" /></IconButton>}
+          <IconButton className="max-sm:hidden" label={t('Copy the path of {name}', { name })} onClick={() => copy(file.path)}><Copy className="size-4" /></IconButton>
+          <IconButton label={t('Download {name}', { name })} href={url} download><Download className="size-4" /></IconButton>
+          {del && <IconButton label={t('Delete {name}', { name })} danger onClick={() => onDelete([file.path])}><Trash2 className="size-4" /></IconButton>}
         </div>
       </td>
     </tr>

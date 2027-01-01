@@ -9,7 +9,7 @@ import (
 	"blobgate/internal/settings"
 )
 
-// Settings son las opciones que se cambian en marcha.
+// Settings are the options that change while running.
 type Settings interface {
 	proxyPolicy
 	Values() settings.Values
@@ -18,7 +18,7 @@ type Settings interface {
 	Reset(ctx context.Context) error
 }
 
-// Releases dice cuál es la última versión publicada.
+// Releases says which is the latest published version.
 type Releases interface {
 	Latest(ctx context.Context) (string, error)
 }

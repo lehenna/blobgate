@@ -17,7 +17,7 @@ type tokenStore interface {
 	DeleteToken(ctx context.Context, userID, id int64) error
 }
 
-// tokens lo comparten "Mi cuenta" y la ficha de usuario.
+// tokens is shared by "My account" and the user's page.
 type tokens struct{ store tokenStore }
 
 type tokenJSON struct {
@@ -37,8 +37,8 @@ func (t *tokens) list(ctx context.Context, userID int64) ([]tokenJSON, error) {
 	}), err
 }
 
-// create responde con el valor del token, que no se vuelve a mostrar. Solo con
-// management puede ser de gestión.
+// create answers with the token value, which is never shown again. Only with
+// management can it be a management one.
 func (t *tokens) create(w http.ResponseWriter, r *http.Request, by, owner domain.User, management bool) {
 	var in struct {
 		Name  string

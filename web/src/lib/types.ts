@@ -19,7 +19,7 @@ export interface User {
   active: boolean;
   apiOnly: boolean;
 }
-/** '' usa la API de archivos; 'read' y 'manage', la del panel. */
+/** '' uses the files API; 'read' and 'manage', the panel one. */
 export type TokenScope = '' | 'read' | 'manage';
 export interface Token {
   id: number;
@@ -67,9 +67,9 @@ export interface Cdn {
   mounts: Mount[];
 }
 export interface CdnList {
-  /** La instalación abrió el puerto de los CDN. */
+  /** The installation opened the CDN port. */
   listening: boolean;
-  /** Los CDN están sirviendo (opción del panel). */
+  /** The CDNs are serving (panel option). */
   enabled: boolean;
   cdns: Cdn[];
 }

@@ -52,7 +52,7 @@ func (h *users) routes(r router) {
 	r.adminPerson("PUT /api/users/{id}/password", h.password)
 	r.admin("PUT /api/users/{id}/grants/{app}", h.withTarget(h.grant))
 	r.admin("POST /api/users/{id}/tokens", h.withTarget(func(w http.ResponseWriter, req *http.Request, by, u domain.User) {
-		// Un programa solo da tokens a usuarios sin contraseña, los de las apps.
+		// A program only gives tokens to users without a password, the ones of apps.
 		if viaToken(req) && !u.APIOnly() {
 			fail(w, errSignInNeeded)
 			return
@@ -64,7 +64,7 @@ func (h *users) routes(r router) {
 	})
 }
 
-// withTarget carga el usuario de la URL.
+// withTarget loads the user of the URL.
 func (h *users) withTarget(next func(w http.ResponseWriter, r *http.Request, by, u domain.User)) handler {
 	return func(w http.ResponseWriter, r *http.Request, by domain.User) {
 		u, err := h.store.User(r.Context(), pathID(r, "id"))

@@ -22,9 +22,9 @@ export interface State {
   users: UserRecord[];
   buckets: BucketRecord[];
   apps: AppRecord[];
-  /** Permisos por "usuario:app". */
+  /** Permissions by "user:app". */
   grants: Map<string, Perm>;
-  /** Archivos por app (su id) y ruta. */
+  /** Files by app (its id) and path. */
   files: Map<number, Map<string, FileRecord>>;
   tokens: TokenRecord[];
   cdns: Cdn[];

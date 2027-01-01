@@ -2,15 +2,16 @@ import { openDialog } from '@sillarui/core';
 import { Alert, Dialog, Form } from '@sillarui/react';
 import { useEffect, useId, type ReactNode } from 'react';
 import { Button } from './Button';
+import { t } from './i18n';
 
-/** Abre como modal el diálogo recién montado. */
+/** Opens the freshly mounted dialog as modal. */
 export function useModal() {
   const id = useId();
   useEffect(() => {
     const dialog = document.getElementById(id) as HTMLDialogElement;
     if (dialog.open) return;
     openDialog(id);
-    // showModal enfoca «Cerrar»: mejor el primer campo, si lo hay.
+    // showModal focuses "Close": the first field is better, when there is one.
     dialog.querySelector<HTMLElement>('input:not([type=radio], [type=hidden])')?.focus();
   }, [id]);
   return id;
@@ -25,7 +26,7 @@ export function Modal({ title, onClose, wide, children }: { title: string; onClo
   );
 }
 
-/** Formulario dentro de un modal, con error y botones. */
+/** Form inside a modal, with error and buttons. */
 export function ModalForm({ onSubmit, onClose, busy, error, action, children }: {
   onSubmit: (data: FormData) => void;
   onClose: () => void;
@@ -46,7 +47,7 @@ export function ModalForm({ onSubmit, onClose, busy, error, action, children }: 
       <FormError error={error} />
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>
-          Cancel
+          {t('Cancel')}
         </Button>
         <Button type="submit" busy={busy}>
           {action}

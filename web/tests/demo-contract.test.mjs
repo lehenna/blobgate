@@ -1,5 +1,5 @@
-// La demo debe responder como Blobgate: el mismo recorrido contra el servidor
-// real y contra el simulado, comparando códigos, mensajes y forma. Requiere Go.
+// The demo must answer like Blobgate: the same walkthrough against the real
+// server and the simulated one, comparing statuses, messages and shape. Needs Go.
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -43,14 +43,14 @@ const real = async (method, path, body, type) => {
   return { status: res.status, text: await res.text() };
 };
 
-// La demo arranca con la sesión abierta; el servidor real, no.
+// The demo starts with the session open; the real server does not.
 const simulated = createServer({ ...emptyState(admin), session: null });
 const demo = async (method, path, body, type) => {
   const reply = await simulated(method, path, new Blob([body ?? '']), type);
   return { status: reply.status, text: reply.body ? await new Response(reply.body).text() : '' };
 };
 
-/** Las claves y los tipos, no los valores: fechas, ids y versión difieren. */
+/** Keys and types, not values: dates, ids and version differ. */
 const shape = (value) => {
   if (Array.isArray(value)) return value.map(shape);
   if (!value || typeof value !== 'object') return typeof value;
@@ -69,7 +69,7 @@ const cdn = { slug: 'assets', name: 'Assets', domain: '', cache: 'ttl', maxAge: 
 const perm = (change) => ({ read: false, write: false, delete: false, manage: false, ...change });
 const file = (path) => `/apps/shop/object?path=${encodeURIComponent(path)}`;
 
-// Los ids salen iguales porque ambos parten de vacío y crean en el mismo orden.
+// The ids come out the same because both start empty and create in the same order.
 const scenario = (ids) => [
   ['GET', '/session'],
   ['POST', '/login', { username: 'admin', password: 'wrong-password-here' }],

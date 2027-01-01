@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { downloadURL, errorFrom } from '../../lib/api';
 import { baseName, formatBytes, formatDate } from '../../lib/format';
 import type { App, FileObject } from '../../lib/types';
-import { Button, Modal, Query } from '../../ui';
+import { Button, Modal, Query, t } from '../../ui';
 import { isImage } from './kinds';
 
 export function Preview({ app, file, onClose }: { app: App; file: FileObject; onClose: () => void }) {
@@ -31,7 +31,7 @@ export function Preview({ app, file, onClose }: { app: App; file: FileObject; on
       <Query query={content}>
         {(data) =>
           typeof data === 'string' ? (
-            <pre className="max-h-[60dvh] overflow-auto rounded-xl bg-ink-100 p-4 font-mono text-xs dark:bg-ink-950">{data || '(empty)'}</pre>
+            <pre className="max-h-[60dvh] overflow-auto rounded-xl bg-ink-100 p-4 font-mono text-xs dark:bg-ink-950">{data || t('(empty)')}</pre>
           ) : (
             url && <img src={url} alt={name} className="mx-auto max-h-[60dvh] rounded-xl object-contain" />
           )
@@ -40,7 +40,7 @@ export function Preview({ app, file, onClose }: { app: App; file: FileObject; on
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <p className="muted text-xs">{formatBytes(file.size)} · {formatDate(file.last_modified)}</p>
         <Button small href={downloadURL(app.slug, file.path)} download>
-          <Download className="size-4" /> Download
+          <Download className="size-4" /> {t('Download')}
         </Button>
       </div>
     </Modal>

@@ -24,12 +24,12 @@ type appJSON struct {
 	Slug   string      `json:"slug"`
 	Name   string      `json:"name"`
 	Active bool        `json:"active"`
-	Bucket string      `json:"bucket,omitempty"` // solo para admin
+	Bucket string      `json:"bucket,omitempty"` // admin only
 	Prefix string      `json:"prefix,omitempty"`
 	Perm   access.Perm `json:"perm"`
 }
 
-// toApp incluye dónde está la app: solo para respuestas a un admin.
+// toApp includes where the app is: only for responses to an admin.
 func toApp(a domain.App, p access.Perm) appJSON {
 	return appJSON{a.Slug, a.Name, a.Active, a.BucketName, a.Prefix, p}
 }
@@ -41,7 +41,7 @@ func (h *apps) routes(r router) {
 	r.admin("DELETE /api/apps/{app}", h.delete)
 }
 
-// list muestra lo que cada usuario puede ver; un admin ve también las inactivas.
+// list shows what each user can see; an admin also sees the inactive ones.
 func (h *apps) list(w http.ResponseWriter, r *http.Request, u domain.User) {
 	if u.Admin {
 		all, err := h.store.Apps(r.Context())

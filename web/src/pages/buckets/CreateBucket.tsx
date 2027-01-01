@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../../lib/api';
 import { keys } from '../../lib/queries';
 import { useAction } from '../../lib/useAction';
-import { Field, Modal, ModalForm, Segments, Switch } from '../../ui';
+import { Field, Modal, ModalForm, Segments, Switch, t } from '../../ui';
 import { SecretField } from './SecretField';
 
 export function CreateBucket({ onClose }: { onClose: () => void }) {
@@ -15,24 +15,24 @@ export function CreateBucket({ onClose }: { onClose: () => void }) {
       pathStyle: !ovh && d.has('pathStyle'),
     }),
     refresh: [keys.buckets],
-    success: 'Bucket registered. Test the connection.',
+    success: t('Bucket registered. Test the connection.'),
     done: onClose,
     inForm: true,
   });
   return (
-    <Modal title="Register bucket" onClose={onClose}>
-      <ModalForm onSubmit={create.mutate} onClose={onClose} busy={create.isPending} error={create.error} action="Register">
-        <Segments label="Provider" value={ovh ? 'ovh' : 'other'} options={[{ value: 'ovh', label: 'OVHcloud' }, { value: 'other', label: 'Other S3' }]} onChange={(provider) => setOvh(provider === 'ovh')} />
-        <Field label="Name" name="name" placeholder="Main OVH" required maxLength={100} autoFocus />
+    <Modal title={t('Register bucket')} onClose={onClose}>
+      <ModalForm onSubmit={create.mutate} onClose={onClose} busy={create.isPending} error={create.error} action={t('Register')}>
+        <Segments label={t('Provider')} value={ovh ? 'ovh' : 'other'} options={[{ value: 'ovh', label: 'OVHcloud' }, { value: 'other', label: t('Other S3') }]} onChange={(provider) => setOvh(provider === 'ovh')} />
+        <Field label={t('Name')} name="name" placeholder={t('Main OVH')} required maxLength={100} autoFocus />
         {!ovh && <Field label="Endpoint" name="endpoint" type="url" placeholder="https://s3.example.com" required />}
         <div className="grid gap-5 sm:grid-cols-[1fr_2fr]">
-          <Field label="Region" value={region} onChange={(e) => setRegion(e.target.value.trim().toLowerCase())} required pattern="[a-z0-9\-]+" />
+          <Field label={t('Region')} value={region} onChange={(e) => setRegion(e.target.value.trim().toLowerCase())} required pattern="[a-z0-9\-]+" />
           <Field label="Bucket" name="bucket" placeholder="my-bucket" required />
         </div>
         {ovh && <p className="muted -mt-2 font-mono text-xs break-all">https://s3.{region || '…'}.io.cloud.ovh.net</p>}
-        <Field label="Access key" name="accessKey" required autoComplete="off" />
+        <Field label={t('Access key')} name="accessKey" required autoComplete="off" />
         <SecretField />
-        {!ovh && <Switch label="Path-style (MinIO and similar)" name="pathStyle" />}
+        {!ovh && <Switch label={t('Path-style (MinIO and similar)')} name="pathStyle" />}
       </ModalForm>
     </Modal>
   );

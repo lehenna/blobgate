@@ -5,35 +5,35 @@ import { api } from '../lib/api';
 import { formatDate } from '../lib/format';
 import type { Token, TokenScope } from '../lib/types';
 import { useAction } from '../lib/useAction';
-import { Badge, Button, CodeBox, ConfirmIconButton, Field, List, Modal, ModalForm, Section, Segments, SuccessMark } from '../ui';
+import { Badge, Button, CodeBox, ConfirmIconButton, Field, List, Modal, ModalForm, Section, Segments, SuccessMark, t } from '../ui';
 
-/** Lista de tokens de un usuario, con alta y revocación. `base` es su ruta en la API. */
+/** A user's token list, with creation and revocation. `base` is its API path. */
 export function Tokens({ base, tokens, queryKey, management = false }: { base: string; tokens: Token[]; queryKey: QueryKey; management?: boolean }) {
   const [creating, setCreating] = useState(false);
-  const revoke = useAction({ run: (id: number) => api.delete(`${base}/${id}`), refresh: [queryKey], success: 'Token revoked' });
+  const revoke = useAction({ run: (id: number) => api.delete(`${base}/${id}`), refresh: [queryKey], success: t('Token revoked') });
   const create = (
     <Button small variant="outline" onClick={() => setCreating(true)}>
-      <KeyRound className="size-4" /> Create token
+      <KeyRound className="size-4" /> {t('Create token')}
     </Button>
   );
   return (
-    <Section title="API tokens" action={create}>
-      {tokens.length === 0 && <p className="muted px-5 py-6 text-sm">No tokens. Create one so an application can use the API.</p>}
+    <Section title={t('API tokens')} action={create}>
+      {tokens.length === 0 && <p className="muted px-5 py-6 text-sm">{t('No tokens. Create one so an application can use the API.')}</p>}
       <List>
-        {tokens.map((t) => (
-          <li key={t.id} className="flex items-center gap-4 px-5 py-3">
+        {tokens.map((token) => (
+          <li key={token.id} className="flex items-center gap-4 px-5 py-3">
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-2 text-sm font-bold break-all">
-                {t.name} {scopeBadges[t.scope]} {t.expired && <Badge tone="red">expired</Badge>}
+                {token.name} {scopeBadges[token.scope]} {token.expired && <Badge tone="red">{t('expired')}</Badge>}
               </p>
               <p className="muted text-xs">
-                {t.lastUsed ? `Last used: ${formatDate(t.lastUsed)}` : 'Never used'} · {t.expiresAt ? `Expires: ${formatDate(t.expiresAt)}` : 'Does not expire'}
+                {token.lastUsed ? t('Last used: {date}', { date: formatDate(token.lastUsed) }) : t('Never used')} · {token.expiresAt ? t('Expires: {date}', { date: formatDate(token.expiresAt) }) : t('Does not expire')}
               </p>
             </div>
             <ConfirmIconButton
-              label={`Revoke ${t.name}`}
-              question={{ title: 'Revoke token', text: `“${t.name}” will stop working immediately.`, action: 'Revoke' }}
-              onConfirm={() => revoke.mutate(t.id)}
+              label={t('Revoke {name}', { name: token.name })}
+              question={{ title: t('Revoke token'), text: t('“{name}” will stop working immediately.', { name: token.name }), action: t('Revoke') }}
+              onConfirm={() => revoke.mutate(token.id)}
             >
               <Trash2 className="size-4" />
             </ConfirmIconButton>
@@ -47,14 +47,14 @@ export function Tokens({ base, tokens, queryKey, management = false }: { base: s
 
 const scopeBadges: Record<TokenScope, ReactNode> = {
   '': null,
-  read: <Badge tone="blue">read only</Badge>,
-  manage: <Badge tone="red">management</Badge>,
+  read: <Badge tone="blue">{t('read only')}</Badge>,
+  manage: <Badge tone="red">{t('management')}</Badge>,
 };
 
 const uses = [
-  { value: '', label: 'Files' },
-  { value: 'read', label: 'Read settings' },
-  { value: 'manage', label: 'Manage' },
+  { value: '', label: t('Files') },
+  { value: 'read', label: t('Read settings') },
+  { value: 'manage', label: t('Manage') },
 ];
 
 function CreateToken({ base, management, queryKey, onClose }: { base: string; management: boolean; queryKey: QueryKey; onClose: () => void }) {
@@ -65,33 +65,33 @@ function CreateToken({ base, management, queryKey, onClose }: { base: string; ma
   });
   if (create.data) {
     return (
-      <Modal title="Copy the token now" onClose={onClose}>
+      <Modal title={t('Copy the token now')} onClose={onClose}>
         <div className="grid gap-5">
-          <p className="muted text-sm">It will not be shown again. Save it in the settings of your application.</p>
-          <SuccessMark className="justify-self-center" label="Token created" />
-          <CodeBox text={create.data.token} label="Copy token" />
-          <Button className="justify-self-end" onClick={onClose}>I have saved it</Button>
+          <p className="muted text-sm">{t('It will not be shown again. Save it in the settings of your application.')}</p>
+          <SuccessMark className="justify-self-center" label={t('Token created')} />
+          <CodeBox text={create.data.token} label={t('Copy token')} />
+          <Button className="justify-self-end" onClick={onClose}>{t('I have saved it')}</Button>
         </div>
       </Modal>
     );
   }
   const expiry = [
-    { value: '0', label: 'Never' },
-    { value: '30', label: '30 days' },
-    { value: '90', label: '90 days' },
-    { value: '365', label: '1 year' },
+    { value: '0', label: t('Never') },
+    { value: '30', label: t('30 days') },
+    { value: '90', label: t('90 days') },
+    { value: '365', label: t('1 year') },
   ];
   return (
-    <Modal title="Create token" onClose={onClose}>
-      <ModalForm onSubmit={create.mutate} onClose={onClose} busy={create.isPending} error={create.error} action="Create token">
-        <Field label="Name" name="name" placeholder="production server" required maxLength={100} autoFocus />
+    <Modal title={t('Create token')} onClose={onClose}>
+      <ModalForm onSubmit={create.mutate} onClose={onClose} busy={create.isPending} error={create.error} action={t('Create token')}>
+        <Field label={t('Name')} name="name" placeholder={t('production server')} required maxLength={100} autoFocus />
         {management && (
           <>
-            <Segments label="Use" name="scope" value="" options={uses} />
-            <p className="muted text-xs">Files is for your applications. The other two let another program, such as a server panel, see or change this Blobgate.</p>
+            <Segments label={t('Use')} name="scope" value="" options={uses} />
+            <p className="muted text-xs">{t('Files is for your applications. The other two let another program, such as a server panel, see or change this Blobgate.')}</p>
           </>
         )}
-        <Segments label="Expires after" name="days" value="0" options={expiry} />
+        <Segments label={t('Expires after')} name="days" value="0" options={expiry} />
       </ModalForm>
     </Modal>
   );

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-/** Estado global mínimo para avisos, confirmaciones y subidas. */
+/** Minimal global state for toasts, confirmations and uploads. */
 export function createStore<T>(initial: T) {
   let state = initial;
   const listeners = new Set<() => void>();

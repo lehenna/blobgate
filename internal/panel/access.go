@@ -21,7 +21,7 @@ type accessStore interface {
 	UserByName(ctx context.Context, name string) (domain.User, error)
 }
 
-// appAccess son los permisos de una app, para un admin o quien tenga "manage".
+// appAccess are the permissions of an app, for an admin or whoever has "manage".
 type appAccess struct{ store accessStore }
 
 type accessJSON struct {

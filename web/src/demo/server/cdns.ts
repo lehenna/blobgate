@@ -40,7 +40,7 @@ export const cdnRoutes = [
   route('PUT /cdns/{cdn}', 'admin', async ({ state, params, json: body }) => {
     const input = await body<Cdn>();
     const old = state.cdns.find((c) => c.slug === params.cdn);
-    // El identificador no cambia: forma parte de las URL.
+    // The identifier does not change: it is part of the URLs.
     const cdn = normalize(state, { ...input, slug: params.cdn! });
     if (!old) throw notFound();
     if (taken(state, cdn, old)) throw duplicate();

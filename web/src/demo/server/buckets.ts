@@ -26,7 +26,7 @@ export const bucketRoutes = [
     if (Object.values(fields).some((v) => !v) || !input.secret) throw required();
     const url = endpoint(input.endpoint);
     if (state.buckets.some((b) => b.name.toLowerCase() === fields.name.toLowerCase() || (b.endpoint === url && b.bucket === fields.bucket))) throw duplicate();
-    // La clave secreta no se guarda: nadie la va a usar.
+    // The secret key is not kept: nobody is going to use it.
     state.buckets.push({ id: state.nextId++, ...fields, endpoint: url, pathStyle: Boolean(input.pathStyle) });
     return done(201);
   }),

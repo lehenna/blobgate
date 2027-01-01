@@ -2,10 +2,10 @@ import { useRef, useState, type DragEvent } from 'react';
 import { toastError } from '../../lib/feedback';
 import { readDrop } from '../../lib/uploads';
 
-/** Arrastrar y soltar archivos sobre una zona. `enabled` la activa. */
+/** Drag and drop files onto an area. `enabled` turns it on. */
 export function useDropZone(enabled: boolean, onFiles: (files: { path: string; file: File }[]) => unknown) {
   const [dragging, setDragging] = useState(false);
-  const depth = useRef(0); // entrar y salir de un hijo también dispara eventos
+  const depth = useRef(0); // entering and leaving a child fires events too
   if (!enabled) return { dragging: false, handlers: {} };
   const handlers = {
     onDragEnter: (e: DragEvent) => {

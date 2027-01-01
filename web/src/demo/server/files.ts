@@ -11,7 +11,7 @@ export function filesOf(state: State, appId: number) {
   return files;
 }
 
-/** Como S3 con delimitador "/": carpetas por un lado, archivos por otro. */
+/** Like S3 with the "/" delimiter: folders on one side, files on the other. */
 export const fileRoutes = [
   route('GET /apps/{app}/files', 'user', (call) => {
     const app = authorize(call, 'read');

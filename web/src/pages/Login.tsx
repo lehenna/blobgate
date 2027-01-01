@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { setSession } from '../lib/session';
 import type { User } from '../lib/types';
-import { Button, Field, PasswordInput, FormError, Form, ThemeToggle } from '../ui';
+import { Button, Field, PasswordInput, FormError, Form, LanguageSwitch, t, ThemeToggle } from '../ui';
 import { Arches, GateArt } from '../ui/identity';
 
 export function Login() {
@@ -30,12 +30,13 @@ export function Login() {
         <div>
           <GateArt />
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight">Blobgate</h1>
-          <p className="muted mt-1 text-sm">Sign in to manage your files.</p>
+          <p className="muted mt-1 text-sm">{t('Sign in to manage your files.')}</p>
         </div>
-        <Field label="Username" name="username" autoComplete="username" autoCapitalize="none" required autoFocus />
-        <PasswordInput label="Password" name="password" autoComplete="current-password" required />
+        <Field label={t('Username')} name="username" autoComplete="username" autoCapitalize="none" required autoFocus />
+        <PasswordInput label={t('Password')} name="password" autoComplete="current-password" required />
         <FormError error={login.error} />
-        <Button type="submit" busy={login.isPending}>Sign in</Button>
+        <Button type="submit" busy={login.isPending}>{t('Sign in')}</Button>
+        <LanguageSwitch />
       </Form>
     </main>
   );

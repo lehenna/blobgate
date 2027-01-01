@@ -7,7 +7,7 @@ import (
 	"blobgate/internal/domain"
 )
 
-// account es lo que cada persona hace con su propio usuario.
+// account is what each person does with their own user.
 type account struct {
 	store    passwordStore
 	sessions *sessions

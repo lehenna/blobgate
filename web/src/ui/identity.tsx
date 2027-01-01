@@ -2,7 +2,7 @@ import gate from './gate.svg?raw';
 
 export const logo = `${import.meta.env.BASE_URL}favicon.svg`;
 
-/** Arcos concéntricos: la puerta de Blobgate. Las capas se suman y aclaran el umbral. */
+/** Concentric arches: Blobgate's gate. The layers add up and lighten the threshold. */
 export function Arches({ className }: { className: string }) {
   const radii = Array.from({ length: 9 }, (_, i) => 960 - i * 86);
   return (
@@ -32,7 +32,7 @@ const doors = [
   'bg-[#2b4a53] text-white',
 ];
 
-/** Puerta de una app. El color sale de su identificador, así que no cambia nunca. */
+/** An app's door. The color comes from its identifier, so it never changes. */
 export function Door({ slug, name }: { slug: string; name: string }) {
   let hash = 2166136261; // FNV-1a
   for (const c of slug) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619) >>> 0;
@@ -46,5 +46,5 @@ export function Door({ slug, name }: { slug: string; name: string }) {
   );
 }
 
-/** La puerta con su guardián. Solo decora: el dibujo es el mismo que usa la web. */
+/** The gate with its guardian. Decoration only: the website uses the same drawing. */
 export const GateArt = () => <div dangerouslySetInnerHTML={{ __html: gate }} />;

@@ -1,4 +1,4 @@
-/* Sillar va sobre la base de Tailwind y debajo de sus utilidades. */
+/* Sillar goes on top of Tailwind's base and below its utilities. */
 @layer theme, base, sillarui, components, utilities;
 @import "tailwindcss";
 @import "@sillarui/styles/styles.css";
@@ -27,12 +27,12 @@
   .code-box .sl-icon-button { color: var(--color-ink-300); }
 }
 
-/* Ajustes sobre piezas de Sillar. */
+/* Adjustments to Sillar pieces. */
 .sl-icon-button.is-danger:hover { color: var(--sl-color-danger); }
 .sl-dialog.modal-wide { width: calc(100% - 2rem); max-width: 56rem; }
 .sr-label .sl-label, .check-only span { @apply sr-only; }
 
-/* Solo lo usa la demo. */
+/* Only the demo uses it. */
 .demo-notice { position: fixed; left: 1rem; bottom: 1rem; z-index: 45; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; max-width: min(34rem, 100% - 2rem); margin: 0; padding: 0.625rem 0.75rem 0.625rem 1rem; border-radius: 1rem; background: var(--sl-color-text); color: var(--sl-color-bg); box-shadow: var(--sl-shadow); font-size: 0.75rem; }
 .demo-notice span { flex: 1; min-width: 12rem; }
 .demo-notice a { font-weight: 700; text-decoration: underline; }

@@ -6,7 +6,7 @@ import { all, permOf } from './access.ts';
 
 export const sortedApps = (state: State) => [...state.apps].sort((a, b) => a.name.localeCompare(b.name) || a.slug.localeCompare(b.slug));
 
-/** Incluye dónde está la app: solo para respuestas a un admin. */
+/** Includes where the app is: only for responses to an admin. */
 export const appJSON = (state: State, app: AppRecord, perm: Perm) => ({
   slug: app.slug,
   name: app.name,

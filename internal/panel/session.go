@@ -29,7 +29,7 @@ type sessionStore interface {
 	UserByManagementToken(ctx context.Context, hash string) (domain.User, domain.Token, error)
 }
 
-// proxyPolicy dice de qué proxies se acepta la IP del visitante.
+// proxyPolicy says which proxies the visitor's IP is accepted from.
 type proxyPolicy interface{ TrustedProxies() []netip.Prefix }
 
 type sessions struct {
@@ -67,7 +67,7 @@ func (s *sessions) current(r *http.Request) (domain.User, error) {
 	return s.store.UserBySession(r.Context(), auth.HashToken(c.Value))
 }
 
-// require deja pasar a quien tiene una sesión válida o un token de gestión.
+// require lets through whoever has a valid session or a management token.
 func (s *sessions) require(next handler) http.HandlerFunc {
 	signedIn := s.signedIn(next)
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -86,7 +86,7 @@ func bearer(r *http.Request) (string, bool) {
 
 type tokenKey struct{}
 
-// viaToken indica que la petición la hace un programa, no una persona con sesión.
+// viaToken tells that the request comes from a program, not a signed-in person.
 func viaToken(r *http.Request) bool { return r.Context().Value(tokenKey{}) != nil }
 
 func (s *sessions) withToken(w http.ResponseWriter, r *http.Request, value string, next handler) {
@@ -110,7 +110,7 @@ func (s *sessions) withToken(w http.ResponseWriter, r *http.Request, value strin
 	next(w, r.WithContext(context.WithValue(r.Context(), tokenKey{}, true)), u)
 }
 
-// signedIn exige una sesión: lo usan las acciones que un token no puede hacer.
+// signedIn requires a session: used by the actions a token cannot do.
 func (s *sessions) signedIn(next handler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := bearer(r); ok {

@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// spa sirve la interfaz; las rutas sin archivo las resuelve el navegador.
+// spa serves the interface; paths without a file are resolved by the browser.
 func spa(ui fs.FS) http.Handler {
 	files := http.FileServerFS(ui)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -18,7 +18,7 @@ func spa(ui fs.FS) http.Handler {
 		asset := strings.HasPrefix(name, "assets/")
 		if info, err := fs.Stat(ui, name); err == nil && !info.IsDir() && name != "index.html" {
 			cache := "no-cache"
-			if asset { // Vite pone un hash en el nombre
+			if asset { // Vite puts a hash in the name
 				cache = "public, max-age=31536000, immutable"
 			}
 			w.Header().Set("Cache-Control", cache)

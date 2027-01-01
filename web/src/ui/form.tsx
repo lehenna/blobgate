@@ -7,7 +7,7 @@ export type Option = { value: string; label: string; text?: string; icon?: strin
 
 type ChoiceProps = { label: string; options: Option[]; value: string; name?: string; onChange?: (value: string) => void };
 
-/** Elegir entre pocas opciones a la vista: tarjetas si necesitan explicación, segmentos si no. */
+/** Choose among a few visible options: cards when they need explaining, segments otherwise. */
 function choice(Component: typeof ChoiceCards) {
   return function Choice({ label, options, value, name, onChange }: ChoiceProps) {
     const id = useId();

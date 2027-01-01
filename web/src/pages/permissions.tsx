@@ -3,16 +3,16 @@ import { useRef, type ReactNode } from 'react';
 import { api } from '../lib/api';
 import { toastError } from '../lib/feedback';
 import type { Perm } from '../lib/types';
-import { Switch } from '../ui';
+import { Switch, t } from '../ui';
 
 export const permLabels: [keyof Perm, string][] = [
-  ['read', 'Read'],
-  ['write', 'Write'],
-  ['delete', 'Delete'],
-  ['manage', 'Manage'],
+  ['read', t('Read')],
+  ['write', t('Write')],
+  ['delete', t('Delete')],
+  ['manage', t('Manage')],
 ];
 
-/** Fila de permisos. En móvil cada interruptor lleva su nombre. */
+/** Permission row. On mobile each switch carries its name. */
 export function PermRow({ title, perm, onChange, lockManage }: {
   title: ReactNode;
   perm: Perm;
@@ -32,9 +32,9 @@ export function PermRow({ title, perm, onChange, lockManage }: {
 }
 
 /**
- * Guarda permisos al instante. `scope` envía los cambios de uno en uno, para que
- * varios clics seguidos no lleguen desordenados al servidor. `latest` los acumula:
- * lo pintado puede ir por detrás mientras se refresca la lista.
+ * Saves permissions instantly. `scope` sends the changes one at a time, so that
+ * several quick clicks do not reach the server out of order. `latest` accumulates them:
+ * what is painted may lag behind while the list refreshes.
  */
 export function useSavePerm<T>(queryKey: QueryKey, url: (id: string) => string, apply: (old: T, id: string, perm: Perm) => T) {
   const client = useQueryClient();

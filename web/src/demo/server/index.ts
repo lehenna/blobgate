@@ -10,9 +10,9 @@ import { systemRoutes } from './system.ts';
 import { tokenRoutes } from './tokens.ts';
 import { userRoutes } from './users.ts';
 
-/** Atiende una petición del panel como lo haría Blobgate. "url" empieza tras /api. */
+/** Serves a panel request as Blobgate would. "url" starts after /api. */
 export function createServer(state: State) {
-  // Cada recurso trae sus rutas; uno nuevo se añade aquí.
+  // Each resource brings its routes; a new one is added here.
   const routes: Route[] = [sessionRoutes, appRoutes, fileRoutes, accessRoutes, userRoutes, tokenRoutes, bucketRoutes, cdnRoutes, systemRoutes].flat();
 
   return async (method: string, url: string, body: Blob = new Blob(), type = ''): Promise<Reply> => {
