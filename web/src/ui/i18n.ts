@@ -3,6 +3,7 @@
  * by that text, shared with the component library so its own texts follow too.
  */
 import { addMessages, setLocale, translate } from '@sillarui/core';
+import { useSyncExternalStore } from 'react';
 import { es } from '../locales/es';
 
 export const LANGUAGES = [{ value: 'en', label: 'English' }, { value: 'es', label: 'Español' }];
@@ -17,18 +18,35 @@ function preferred(): string {
   return navigator.languages.map((tag) => tag.split('-')[0]).find(known) ?? 'en';
 }
 
-export const language = preferred();
+export let language = preferred();
+const listeners = new Set<() => void>();
 
-// Registered on import, so texts built when a module loads are translated too.
+function apply() {
+  setLocale(language);
+  document.documentElement.lang = language;
+}
+
 addMessages('es', es);
-setLocale(language);
-document.documentElement.lang = language;
+apply();
 
-/** Texts are translated while the page renders, so a change of language reloads it. */
+/** Calls the listener after every change of language; returns how to stop. */
+export function onLanguageChange(listener: () => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
 export function chooseLanguage(code: string) {
   localStorage.setItem(KEY, code);
-  location.reload();
+  language = code;
+  apply();
+  listeners.forEach((listener) => listener());
 }
+
+/** Texts are translated while rendering: whoever renders the app calls this to repaint it in place. */
+export const useLanguage = () => useSyncExternalStore(onLanguageChange, () => language);
+
+/** Marks a text kept outside rendering, such as in a constant; t() translates it when it is shown. */
+export const msg = (text: string) => text;
 
 export function t(text: string, params: Record<string, string | number> = {}): string {
   return translate(text, language).replace(/\{(\w+)\}/g, (hole, name: string) => String(params[name] ?? hole));

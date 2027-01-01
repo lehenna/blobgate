@@ -14,8 +14,9 @@ export function formatBytes(n: number): string {
   return `${n.toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits })} ${units[i]}`;
 }
 
-const dateFormat = new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : language, { dateStyle: 'medium', timeStyle: 'short' });
-export const formatDate = (d: string | number) => dateFormat.format(new Date(typeof d === 'number' ? d * 1000 : d));
+// Built on each call: the language can change while the page is open.
+export const formatDate = (d: string | number) =>
+  new Date(typeof d === 'number' ? d * 1000 : d).toLocaleString(language === 'en' ? 'en-GB' : language, { dateStyle: 'medium', timeStyle: 'short' });
 
 const nouns = {
   app: (n: number) => (n === 1 ? t('{n} app', { n }) : t('{n} apps', { n })),

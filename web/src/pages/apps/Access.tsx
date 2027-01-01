@@ -76,7 +76,7 @@ function GiveAccess({ app, admin, current, onClose }: { app: App; admin: boolean
         />
         <div className="grid grid-cols-2 gap-4">
           {permLabels.filter(([k]) => admin || k !== 'manage').map(([k, label]) => (
-            <Switch key={k} label={label} checked={perm[k]} onChange={(e) => setPerm({ ...perm, [k]: e.target.checked })} />
+            <Switch key={k} label={t(label)} checked={perm[k]} onChange={(e) => setPerm({ ...perm, [k]: e.target.checked })} />
           ))}
         </div>
       </ModalForm>
