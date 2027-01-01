@@ -82,7 +82,7 @@ The first time, check on GitHub that the `blobgate` package is public: **Package
 | `internal/settings` | Options changed from the panel |
 | `internal/release` | Latest published version |
 | `internal/panel` | Panel API and server of the interface |
-| `web` | Interface in React, Vite and Tailwind. Embedded in the binary. `src/ui` primitives, `src/lib` helpers, `src/pages` screens, `src/demo` simulated service |
+| `web` | Interface in React and Vite with plain CSS (`src/styles`). Embedded in the binary. `src/ui` primitives, `src/lib` helpers, `src/pages` screens, `src/demo` simulated service |
 | `site` | Project page in Astro, published with the demo |
 | `deploy` | Swarm, Compose, systemd and OVHcloud policy |
 | `install.sh` | Installer |

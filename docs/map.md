@@ -3,7 +3,7 @@
 Where things are. Rules: [AGENTS.md](../AGENTS.md) and [standards.md](standards.md).
 
 Self-hosted gate between applications and S3-compatible storage: panel (2562), app API (2563) and public CDN (2564).
-Go with SQLite or PostgreSQL; React, Vite and Tailwind panel with Sillar UI; Astro website.
+Go with SQLite or PostgreSQL; React and Vite panel with Sillar UI; Astro website.
 
 ## Tree
 
@@ -23,6 +23,9 @@ internal/
 web/
   src/pages/             panel screens
   src/ui/                only place that imports Sillar UI
+  src/theme.css          tokens (colors, fonts, sizes), shared with the website
+  src/style.css          panel style entry
+  src/styles/            base.css (shared with the website), primitives, shell, forms, screens, files
   src/lib/               api client, helpers, hooks
   src/locales/es.ts      Spanish translations
   src/demo/              simulated Blobgate for /demo/
@@ -43,6 +46,7 @@ docs/                    installation, configuration, api, cdn, database, operat
 | Permission | `internal/access/access.go`, `internal/domain/user.go`, `internal/store/grants.go`, `web/src/pages/permissions.tsx` |
 | Panel screen | `web/src/pages/`, `web/src/Root.tsx`, `web/src/locales/es.ts` |
 | Installer | `install.sh`, `deploy/test-install.sh` |
+| Styles | `web/src/styles/` (panel), `site/src/styles.css` (website), tokens in `web/src/theme.css` |
 | Website | `site/src/content.ts` |
 | Release | `VERSION` |
 
@@ -63,3 +67,8 @@ sh deploy/test-install.sh
 - `web/dist/` is not committed: a Go build without `pnpm --dir web build` ships an empty panel.
 - `web/tests/i18n.test.mjs` matches server sentences by regex: keep them literal.
 - A changed `VERSION` on `main` publishes the image, tag and release; a push to `main` also deploys website and demo.
+
+## Standards and releases
+
+`scripts/check-standards.mjs` (configured in `scripts/standards.json`) enforces [standards.md](standards.md): run by
+`.github/workflows/standards.yml` and the `.githooks/commit-msg` hook. Publishing: [releasing.md](releasing.md).

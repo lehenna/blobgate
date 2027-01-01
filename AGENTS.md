@@ -17,7 +17,7 @@ project and **wins over the base**.
 ### Reuse, never duplicate
 
 - What another project could use too belongs in [Sillar UI](https://github.com/lehenna/sillarui), installed from npm as `@sillarui/*`. Fix its problems there and publish a version; do not patch or copy them here.
-- Shared places: `internal/domain` (entities and validation), `internal/access` (permissions and paths), `internal/httpx` (HTTP replies and file transfers), `web/src/ui` (primitives, built on Sillar), `web/src/lib` (helpers and hooks), `web/src/theme.css` (colors and fonts, shared with the website).
+- Shared places: `internal/domain` (entities and validation), `internal/access` (permissions and paths), `internal/httpx` (HTTP replies and file transfers), `web/src/ui` (primitives, built on Sillar), `web/src/lib` (helpers and hooks), `web/src/theme.css` (colors, fonts and sizes) and `web/src/styles/base.css` (reset and element defaults), both shared with the website.
 
 ### Decoupling
 
@@ -45,6 +45,8 @@ never written into the code or screens. Comments explain why, not what.
 
 - **Library:** Sillar UI (`@sillarui/*`), imported only from `web/src/ui`; a test checks it.
 - Follow its [UI rules](https://github.com/lehenna/sillarui/blob/main/docs/ui-rules.md).
+- **Styling:** plain CSS with BEM classes, in `web/src/styles/` by area and `site/src/styles.css`; values come from `theme.css`.
+- **Sounds:** wherever they play, a control turns them off and sets the volume (Sillar's `PreferencesPanel`): the account page, and a menu on the sign-in screen and the website.
 
 ## Website and demo
 
@@ -55,13 +57,13 @@ never written into the code or screens. Comments explain why, not what.
 
 ## Differences from the base
 
-- Sounds are on by default at **low** volume.
 - Spanish exists only as i18n translations of the English text (Sillar's `translate` and `addMessages`).
 - A changed `VERSION` on `main` publishes a release.
 
 ## Before committing
 
 ```sh
+node scripts/check-standards.mjs   # shared rules: commits, versions, language, styling, lint
 gofmt -l cmd internal web/embed.go   # must print nothing
 go vet ./...
 go test ./...
