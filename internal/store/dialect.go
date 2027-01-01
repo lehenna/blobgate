@@ -2,22 +2,22 @@ package store
 
 import "database/sql"
 
-// dialect reúne lo que cambia de un motor de base de datos a otro. Las consultas
-// son las mismas: escritas una vez y válidas en todos.
+// dialect gathers what changes from one database engine to another. The queries
+// are the same: written once and valid in all of them.
 type dialect interface {
-	// bind adapta los parámetros "?" de una consulta.
+	// bind adapts the "?" parameters of a query.
 	bind(query string) string
-	// lock hace que las transacciones que escriben vayan de una en una: las reglas
-	// (prefijos sin solaparse, siempre un admin) leen antes de escribir.
+	// lock makes writing transactions go one at a time: the rules (non-overlapping
+	// prefixes, always one admin) read before writing.
 	lock(txn) error
-	// snapshot son las opciones para leer todo tal como está en un instante.
+	// snapshot are the options to read everything as it is at one instant.
 	snapshot() *sql.TxOptions
-	// version lee cuántas migraciones se han aplicado y setVersion lo guarda.
+	// version reads how many migrations have been applied and setVersion stores it.
 	version(txn) (int, error)
 	setVersion(txn, int) error
 	migrations() []string
-	// resync sigue la numeración después de copiar filas con su id.
+	// resync continues the numbering after copying rows with their id.
 	resync(tx txn, table string) error
-	// rule traduce los errores del motor a errores del dominio.
+	// rule turns the engine's errors into domain errors.
 	rule(error) error
 }

@@ -6,19 +6,19 @@ import (
 )
 
 func TestKey(t *testing.T) {
-	for _, p := range []string{"a.txt", "fotos/2026/á é.jpg", "a..b", "...", "%2e%2e/x", ".oculto"} {
-		if k, err := Key("tienda/", p); err != nil || k != "tienda/"+p {
+	for _, p := range []string{"a.txt", "photos/2026/á é.jpg", "a..b", "...", "%2e%2e/x", ".hidden"} {
+		if k, err := Key("shop/", p); err != nil || k != "shop/"+p {
 			t.Errorf("Key(%q) = %q, %v", p, k, err)
 		}
 	}
 	for _, p := range []string{"", "/", "/a", "a/", "a//b", ".", "..", "../b", "a/../b", "a/./b", "a/..", `a\b`, `..\b`, "a\x00b", "a\nb", "\xff", strings.Repeat("a", 1024)} {
-		if k, err := Key("tienda/", p); err == nil {
-			t.Errorf("Key(%q) = %q, debía fallar", p, k)
+		if k, err := Key("shop/", p); err == nil {
+			t.Errorf("Key(%q) = %q, should have failed", p, k)
 		}
 	}
-	for _, prefix := range []string{"", "/", "tienda"} {
+	for _, prefix := range []string{"", "/", "shop"} {
 		if _, err := Key(prefix, "a"); err == nil {
-			t.Errorf("prefijo %q aceptado", prefix)
+			t.Errorf("prefix %q accepted", prefix)
 		}
 	}
 }
@@ -31,13 +31,13 @@ func TestFolder(t *testing.T) {
 	}
 	for _, in := range []string{"..", "../", "a/../..", "//", "a//"} {
 		if got, err := Folder("t/", in); err == nil {
-			t.Errorf("Folder(%q) = %q, debía fallar", in, got)
+			t.Errorf("Folder(%q) = %q, should have failed", in, got)
 		}
 	}
 }
 
 func TestPrefix(t *testing.T) {
-	if p, err := NormalizePrefix(" /apps/tienda/ "); err != nil || p != "apps/tienda/" {
+	if p, err := NormalizePrefix(" /apps/shop/ "); err != nil || p != "apps/shop/" {
 		t.Fatal(p, err)
 	}
 	for _, in := range []string{"", "/", "..", "a/../b", "a//b", "a b", "a\\b"} {
@@ -45,7 +45,7 @@ func TestPrefix(t *testing.T) {
 			t.Errorf("NormalizePrefix(%q) = %q", in, p)
 		}
 	}
-	if !Overlap("a/", "a/b/") || !Overlap("a/b/", "a/") || !Overlap("a/", "a/") || Overlap("tienda/", "tienda2/") {
-		t.Error("Overlap incorrecto")
+	if !Overlap("a/", "a/b/") || !Overlap("a/b/", "a/") || !Overlap("a/", "a/") || Overlap("shop/", "shop2/") {
+		t.Error("wrong Overlap")
 	}
 }

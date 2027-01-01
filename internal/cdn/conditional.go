@@ -11,8 +11,8 @@ func isConditional(r *http.Request) bool {
 	return r.Header.Get("If-None-Match") != "" || r.Header.Get("If-Modified-Since") != ""
 }
 
-// notModified indica si el cliente ya tiene esta versión. If-None-Match manda
-// sobre If-Modified-Since.
+// notModified tells whether the client already has this version. If-None-Match
+// takes precedence over If-Modified-Since.
 func notModified(r *http.Request, f *objects.File) bool {
 	if match := r.Header.Get("If-None-Match"); match != "" {
 		for tag := range strings.SplitSeq(match, ",") {

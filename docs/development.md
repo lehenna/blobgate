@@ -89,3 +89,10 @@ The first time, check on GitHub that the `blobgate` package is public: **Package
 | `VERSION` | Version to publish |
 
 All file access goes through `internal/access`: it is what keeps an app inside its prefix. The API and the panel share that function.
+
+## Languages
+
+The panel is written in English. `t('English text')` (`web/src/ui/i18n.ts`) looks the text up in
+`web/src/locales/es.ts`, so a new or changed text needs its Spanish there; `web/tests/i18n.test.mjs` fails when
+one is missing or left over. The same test reads the fixed sentences the server answers with from the Go code, so
+keep those literal and put values in separate fields.

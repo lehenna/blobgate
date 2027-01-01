@@ -5,14 +5,14 @@ import (
 	"database/sql"
 )
 
-// executor es lo común entre *sql.DB y *sql.Tx.
+// executor is what *sql.DB and *sql.Tx have in common.
 type executor interface {
 	ExecContext(context.Context, string, ...any) (sql.Result, error)
 	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
 	QueryRowContext(context.Context, string, ...any) *sql.Row
 }
 
-// conn adapta las consultas, escritas con "?", al motor en uso.
+// conn adapts the queries, written with "?", to the engine in use.
 type conn struct {
 	q    executor
 	bind func(string) string
@@ -30,7 +30,7 @@ func (c conn) QueryRowContext(ctx context.Context, q string, args ...any) *sql.R
 	return c.q.QueryRowContext(ctx, c.bind(q), args...)
 }
 
-// txn es un conn dentro de una transacción, ligado a su contexto.
+// txn is a conn inside a transaction, tied to its context.
 type txn struct {
 	conn
 	ctx context.Context

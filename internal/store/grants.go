@@ -13,8 +13,8 @@ const permCols = "g.can_read,g.can_write,g.can_delete,g.can_manage"
 
 func permDest(p *access.Perm) []any { return []any{&p.Read, &p.Write, &p.Delete, &p.Manage} }
 
-// AppFor devuelve una app activa y los permisos del usuario sobre ella.
-// Sin permisos responde domain.ErrNotFound, igual que si la app no existiera.
+// AppFor returns an active app and the user's permissions on it.
+// Without permissions it answers domain.ErrNotFound, as if the app did not exist.
 func (s *Store) AppFor(ctx context.Context, u domain.User, slug string) (domain.App, access.Perm, error) {
 	a, err := s.App(ctx, slug)
 	if err != nil {
@@ -37,7 +37,7 @@ func (s *Store) AppFor(ctx context.Context, u domain.User, slug string) (domain.
 	return a, p, nil
 }
 
-// AppsFor lista las apps activas que el usuario puede ver.
+// AppsFor lists the active apps the user can see.
 func (s *Store) AppsFor(ctx context.Context, u domain.User) ([]domain.AppAccess, error) {
 	if u.Admin {
 		apps, err := s.Apps(ctx)
@@ -54,7 +54,7 @@ func (s *Store) AppsFor(ctx context.Context, u domain.User) ([]domain.AppAccess,
 	}, "SELECT "+appCols+","+permCols+appFrom+"JOIN grants g ON g.app_id=a.id WHERE g.user_id=? AND a.active ORDER BY a.name,a.slug", u.ID)
 }
 
-// GrantMatrix lista todas las apps con los permisos asignados al usuario.
+// GrantMatrix lists every app with the permissions assigned to the user.
 func (s *Store) GrantMatrix(ctx context.Context, userID int64) ([]domain.AppAccess, error) {
 	return query(ctx, s, func(r *sql.Rows, x *domain.AppAccess) error {
 		return r.Scan(append(appDest(&x.App), permDest(&x.Perm)...)...)
@@ -62,15 +62,15 @@ func (s *Store) GrantMatrix(ctx context.Context, userID int64) ([]domain.AppAcce
 		appFrom+"LEFT JOIN grants g ON g.app_id=a.id AND g.user_id=? ORDER BY a.name,a.slug", userID)
 }
 
-// AppUsers lista los usuarios con algún permiso en la app.
+// AppUsers lists the users with some permission on the app.
 func (s *Store) AppUsers(ctx context.Context, appID int64) ([]domain.UserAccess, error) {
 	return query(ctx, s, func(r *sql.Rows, x *domain.UserAccess) error {
 		return r.Scan(append(userDest(&x.User), permDest(&x.Perm)...)...)
 	}, "SELECT "+userCols+","+permCols+" FROM grants g JOIN users u ON u.id=g.user_id WHERE g.app_id=? ORDER BY lower(u.username)", appID)
 }
 
-// SetGrant asigna permisos. Con keepManage se conserva el valor actual de
-// "manage": quien solo gestiona una app no puede concederlo ni quitarlo.
+// SetGrant assigns permissions. With keepManage the current value of "manage"
+// is kept: whoever only manages an app can neither grant nor remove it.
 func (s *Store) SetGrant(ctx context.Context, userID, appID int64, p access.Perm, keepManage bool) error {
 	return s.tx(ctx, func(tx txn) error {
 		if keepManage {

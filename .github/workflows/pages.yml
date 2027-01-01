@@ -1,7 +1,7 @@
 name: Website
 
-# Publica la página del proyecto y la demo en GitHub Pages en cada push a main.
-# Hay que activar Pages una vez: Settings → Pages → Source: GitHub Actions.
+# Publishes the project page and the demo to GitHub Pages on every push to main.
+# Pages has to be turned on once: Settings → Pages → Source: GitHub Actions.
 on:
   push:
     branches: [main]
@@ -37,13 +37,13 @@ jobs:
           go-version-file: go.mod
       - id: pages
         uses: actions/configure-pages@v5
-      - name: Instalar
+      - name: Install
         run: |
           pnpm --dir web install --frozen-lockfile
           pnpm --dir site install --frozen-lockfile
-      - name: La demo responde como el servidor real
+      - name: The demo answers like the real server
         run: pnpm --dir web test
-      - name: Web y demo
+      - name: Website and demo
         env:
           SITE_URL: ${{ steps.pages.outputs.origin }}
           SITE_BASE: ${{ steps.pages.outputs.base_path }}

@@ -12,8 +12,8 @@ import (
 	"blobgate/internal/objects"
 )
 
-// idle es el tiempo máximo sin progreso en una transferencia. No hay límite
-// total, para no cortar archivos grandes en conexiones lentas.
+// idle is the longest a transfer may go without progress. There is no total
+// limit, so large files on slow connections are not cut off.
 const idle = 60 * time.Second
 
 type idleReader struct {
@@ -36,21 +36,21 @@ func (i idleWriter) Write(p []byte) (int, error) {
 	return i.w.Write(p)
 }
 
-// Source lee archivos de una app.
+// Source reads the files of an app.
 type Source interface {
 	Get(ctx context.Context, a domain.App, path, rng string) (*objects.File, error)
 	Head(ctx context.Context, a domain.App, path string) (*objects.File, error)
 }
 
-// Sink escribe y borra archivos de una app.
+// Sink writes and deletes the files of an app.
 type Sink interface {
 	Put(ctx context.Context, a domain.App, path, contentType string, body io.Reader, size int64) error
 	Delete(ctx context.Context, a domain.App, path string) error
 }
 
-// Change identifica quién modifica un archivo, para el registro.
+// Change identifies who modifies a file, for the log.
 type Change struct {
-	Via  string // "api" o "panel"
+	Via  string // "api" or "panel"
 	User domain.User
 	App  domain.App
 	Path string
@@ -60,12 +60,12 @@ func (c Change) log(msg string) {
 	slog.Info(msg, "via", c.Via, "user", c.User.Username, "app", c.App.Slug, "path", c.Path)
 }
 
-// Save guarda el cuerpo de una petición como archivo.
+// Save stores the body of a request as a file.
 func Save(w http.ResponseWriter, r *http.Request, dst Sink, c Change) error {
 	rc := http.NewResponseController(w)
 	err := dst.Put(r.Context(), c.App, c.Path, r.Header.Get("Content-Type"), idleReader{r.Body, rc}, r.ContentLength)
 	if err != nil {
-		w.Header().Set("Connection", "close") // el cuerpo puede haber quedado a medias
+		w.Header().Set("Connection", "close") // the body may have been left halfway
 		return err
 	}
 	_ = rc.SetReadDeadline(time.Time{})
@@ -73,7 +73,7 @@ func Save(w http.ResponseWriter, r *http.Request, dst Sink, c Change) error {
 	return nil
 }
 
-// Remove borra un archivo.
+// Remove deletes a file.
 func Remove(ctx context.Context, dst Sink, c Change) error {
 	if err := dst.Delete(ctx, c.App, c.Path); err != nil {
 		return err
@@ -82,7 +82,7 @@ func Remove(ctx context.Context, dst Sink, c Change) error {
 	return nil
 }
 
-// Send responde con un archivo. Solo devuelve error si aún no se ha enviado nada.
+// Send answers with a file. It only returns an error if nothing has been sent yet.
 func Send(w http.ResponseWriter, r *http.Request, src Source, a domain.App, path, cacheControl string) error {
 	f, err := open(r, src, a, path)
 	if err != nil {
@@ -109,13 +109,13 @@ func Send(w http.ResponseWriter, r *http.Request, src Source, a domain.App, path
 		if r.Context().Err() == nil {
 			slog.Warn("download interrupted", "app", a.Slug, "error", err)
 		}
-		panic(http.ErrAbortHandler) // que el cliente note que el archivo está incompleto
+		panic(http.ErrAbortHandler) // so the client notices the file is incomplete
 	}
-	_ = rc.SetWriteDeadline(time.Time{}) // la conexión puede reutilizarse
+	_ = rc.SetWriteDeadline(time.Time{}) // the connection can be reused
 	return nil
 }
 
-// SetValidators pone las cabeceras con las que un cliente guarda y revalida un archivo.
+// SetValidators sets the headers a client uses to keep and revalidate a file.
 func SetValidators(h http.Header, f *objects.File, cacheControl string) {
 	h.Set("Cache-Control", cacheControl)
 	if f.ETag != "" {

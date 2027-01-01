@@ -29,8 +29,8 @@ func (s *Service) Delete(ctx context.Context, a domain.App, path string) error {
 	return mapErr(err)
 }
 
-// fill lee hasta llenar buf. last indica que el cuerpo terminó limpiamente; un
-// corte de conexión llega como error y nunca se confunde con el final.
+// fill reads until buf is full. last tells that the body ended cleanly; a
+// dropped connection arrives as an error and is never mistaken for the end.
 func fill(r io.Reader, buf []byte) (n int, last bool, err error) {
 	for n < len(buf) {
 		m, err := r.Read(buf[n:])
@@ -45,8 +45,8 @@ func fill(r io.Reader, buf []byte) (n int, last bool, err error) {
 	return n, false, nil
 }
 
-// Put guarda un archivo. size puede ser -1 si se desconoce. Cada subida usa un
-// único búfer, así que la memoria no depende del tamaño del archivo.
+// Put stores a file. size may be -1 when unknown. Each upload uses a single
+// buffer, so memory does not depend on the file size.
 func (s *Service) Put(ctx context.Context, a domain.App, path, contentType string, body io.Reader, size int64) error {
 	key, err := access.Key(a.Prefix, path)
 	if err != nil {
@@ -77,7 +77,7 @@ func (s *Service) Put(ctx context.Context, a domain.App, path, contentType strin
 	var buf []byte
 	switch {
 	case size >= 0 && size < partSize:
-		buf = make([]byte, size+1) // +1 para que fill vea el final del cuerpo
+		buf = make([]byte, size+1) // +1 so fill sees the end of the body
 	case size > partSize*maxParts:
 		buf = make([]byte, (size+maxParts-1)/maxParts)
 	default:
@@ -98,14 +98,14 @@ func (s *Service) Put(ctx context.Context, a domain.App, path, contentType strin
 	return multipart(ctx, c, bucket, key, contentType, body, buf)
 }
 
-// multipart sube buf (ya lleno) y el resto de body por partes consecutivas.
+// multipart uploads buf (already full) and the rest of body in consecutive parts.
 func multipart(ctx context.Context, c *s3.Client, bucket, key, contentType string, body io.Reader, buf []byte) (err error) {
 	up, err := c.CreateMultipartUpload(ctx, &s3.CreateMultipartUploadInput{Bucket: &bucket, Key: &key, ContentType: &contentType})
 	if err != nil {
 		return mapErr(err)
 	}
 	defer func() {
-		if err != nil { // sin esto, las partes sueltas seguirían ocupando espacio
+		if err != nil { // without this, the loose parts would keep taking up space
 			ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
 			defer cancel()
 			_, _ = c.AbortMultipartUpload(ctx, &s3.AbortMultipartUploadInput{Bucket: &bucket, Key: &key, UploadId: up.UploadId})

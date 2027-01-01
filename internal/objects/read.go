@@ -26,7 +26,7 @@ type Listing struct {
 	Next    string   `json:"next_cursor,omitempty"`
 }
 
-// List muestra una carpeta de la app. Las rutas devueltas son relativas a la app.
+// List shows a folder of the app. The returned paths are relative to the app.
 func (s *Service) List(ctx context.Context, a domain.App, folder, cursor string, limit int32, recursive bool) (Listing, error) {
 	out := Listing{Folders: []string{}, Objects: []Object{}}
 	prefix, err := access.Folder(a.Prefix, folder)
@@ -55,7 +55,7 @@ func (s *Service) List(ctx context.Context, a domain.App, folder, cursor string,
 	}
 	for _, o := range res.Contents {
 		rel, ok := strings.CutPrefix(aws.ToString(o.Key), a.Prefix)
-		if !ok || rel == "" || strings.HasSuffix(rel, "/") { // marcadores de carpeta
+		if !ok || rel == "" || strings.HasSuffix(rel, "/") { // folder markers
 			continue
 		}
 		out.Objects = append(out.Objects, Object{rel, aws.ToInt64(o.Size), strings.Trim(aws.ToString(o.ETag), `"`), aws.ToTime(o.LastModified)})
@@ -66,7 +66,7 @@ func (s *Service) List(ctx context.Context, a domain.App, folder, cursor string,
 	return out, nil
 }
 
-// File es un archivo abierto o, en Head, solo sus metadatos.
+// File is an open file or, on Head, only its metadata.
 type File struct {
 	Body         io.ReadCloser
 	Size         int64

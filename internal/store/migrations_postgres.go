@@ -1,6 +1,6 @@
 package store
 
-// El mismo esquema que en SQLite, paso a paso: cada cambio nuevo va en ambos.
+// The same schema as in SQLite, step by step: every new change goes in both.
 var postgresMigrations = []string{`
 CREATE TABLE meta (key text PRIMARY KEY, value bytea NOT NULL);
 CREATE TABLE buckets (

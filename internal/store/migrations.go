@@ -1,6 +1,6 @@
 package store
 
-// migrations se aplican en orden; la posición es la versión del esquema.
+// migrations are applied in order; the position is the schema version.
 var sqliteMigrations = []string{`
 CREATE TABLE meta (key TEXT PRIMARY KEY, value BLOB NOT NULL) STRICT;
 CREATE TABLE buckets (

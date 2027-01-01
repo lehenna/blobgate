@@ -1,8 +1,8 @@
-// Package fault define los errores que la persona puede corregir.
+// Package fault defines the errors that the person can fix.
 package fault
 
-// Rule es una regla incumplida. Su texto es seguro para mostrarlo tal cual, así
-// que añadir una nueva no obliga a tocar quien traduce los errores.
+// Rule is a broken rule. Its text is safe to show as is, so adding a new one
+// does not force touching whoever translates errors.
 type Rule string
 
 func (r Rule) Error() string { return string(r) }

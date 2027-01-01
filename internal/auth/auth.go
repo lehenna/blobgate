@@ -1,4 +1,4 @@
-// Package auth reúne contraseñas, tokens, cifrado y límite de intentos.
+// Package auth gathers passwords, tokens, encryption and attempt limits.
 package auth
 
 import (
@@ -18,16 +18,16 @@ import (
 
 const (
 	minPassword = 12
-	maxPassword = 72 // límite de bcrypt, en bytes
+	maxPassword = 72 // bcrypt's limit, in bytes
 	bcryptCost  = 12
 	TokenPrefix = "bg_"
-	// ManagementPrefix distingue a simple vista un token que administra Blobgate.
+	// ManagementPrefix tells apart at a glance a token that administers Blobgate.
 	ManagementPrefix = "bga_"
 )
 
 const ErrPassword = fault.Rule("the password must have between 12 and 72 characters")
 
-// hashSlots limita los bcrypt simultáneos para que el login no agote la CPU.
+// hashSlots limits concurrent bcrypts so that sign-in cannot exhaust the CPU.
 var hashSlots = make(chan struct{}, 4)
 
 func HashPassword(pw string) (string, error) {
@@ -40,7 +40,7 @@ func HashPassword(pw string) (string, error) {
 	return string(h), err
 }
 
-// dummyHash iguala el tiempo de respuesta cuando el usuario no existe.
+// dummyHash evens out the response time when the user does not exist.
 var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("blobgate-usuario-inexistente"), bcryptCost)
 
 func CheckPassword(hash, pw string) bool {
@@ -53,20 +53,20 @@ func CheckPassword(hash, pw string) bool {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(pw)) == nil
 }
 
-// RandomString devuelve 256 bits aleatorios en base64url.
+// RandomString returns 256 random bits in base64url.
 func RandomString() string {
 	b := make([]byte, 32)
-	rand.Read(b) // no devuelve error: Go aborta si falla el sistema
+	rand.Read(b) // returns no error: Go aborts if the system fails
 	return base64.RawURLEncoding.EncodeToString(b)
 }
 
-// HashToken es suficiente para valores aleatorios de 256 bits.
+// HashToken is enough for 256-bit random values.
 func HashToken(t string) string {
 	h := sha256.Sum256([]byte(t))
 	return hex.EncodeToString(h[:])
 }
 
-// Cipher cifra las credenciales S3 en reposo.
+// Cipher encrypts the S3 credentials at rest.
 type Cipher struct{ aead cipher.AEAD }
 
 func NewCipher(masterKey string) (*Cipher, error) {

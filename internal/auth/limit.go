@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-// Limiter cuenta intentos fallidos por clave dentro de una ventana.
+// Limiter counts failed attempts per key within a window.
 type Limiter struct {
 	mu     sync.Mutex
 	window time.Duration
@@ -26,8 +26,8 @@ func NewLimiter(window time.Duration) *Limiter {
 	return &Limiter{window: window, m: map[string]*attempts{}, now: time.Now}
 }
 
-// Take reserva un intento antes de comprobar la contraseña, de modo que las
-// peticiones simultáneas también cuentan.
+// Take reserves an attempt before checking the password, so that
+// simultaneous requests count too.
 func (l *Limiter) Take(key string, max int) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -51,7 +51,7 @@ func (l *Limiter) Take(key string, max int) bool {
 	return true
 }
 
-// Refund devuelve un intento que resultó correcto.
+// Refund gives back an attempt that turned out right.
 func (l *Limiter) Refund(key string) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -66,8 +66,8 @@ func (l *Limiter) Reset(key string) {
 	delete(l.m, key)
 }
 
-// ClientIP devuelve la IP del cliente. Solo atiende a X-Forwarded-For si la
-// conexión viene de un proxy de confianza, y lo recorre de derecha a izquierda.
+// ClientIP returns the client's IP. It only reads X-Forwarded-For when the
+// connection comes from a trusted proxy, and walks it from right to left.
 func ClientIP(r *http.Request, trusted []netip.Prefix) string {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
@@ -94,7 +94,7 @@ func ClientIP(r *http.Request, trusted []netip.Prefix) string {
 		}
 		ip = next.Unmap().WithZone("")
 	}
-	if ip.Is6() { // una conexión doméstica IPv6 suele tener un /64 entero
+	if ip.Is6() { // a home IPv6 connection usually has a whole /64
 		p, _ := ip.Prefix(64)
 		return p.String()
 	}

@@ -1,4 +1,4 @@
-// Package cdn sirve sin token los archivos de las carpetas publicadas.
+// Package cdn serves the files of the published folders without a token.
 package cdn
 
 import (
@@ -19,16 +19,16 @@ import (
 	"blobgate/internal/ratelimit"
 )
 
-// Finder busca la configuración de un CDN.
+// Finder looks up the configuration of a CDN.
 type Finder interface {
 	CDNByDomain(ctx context.Context, host string) (domain.CDN, error)
 	CDNBySlug(ctx context.Context, slug string) (domain.CDN, error)
 }
 
-// Policy son las opciones que pueden cambiar en marcha.
+// Policy are the options that can change while running.
 type Policy interface {
 	CDNEnabled() bool
-	TrustedProxies() []netip.Prefix // proxies cuya IP de cliente se acepta
+	TrustedProxies() []netip.Prefix // proxies whose client IP is accepted
 }
 
 type Handler struct {
@@ -39,12 +39,12 @@ type Handler struct {
 	meta   *metaCache
 }
 
-// New crea el servidor de los CDN.
+// New creates the server of the CDNs.
 func New(cdns Finder, files httpx.Source, policy Policy) *Handler {
 	return &Handler{cdns, files, policy, ratelimit.New(), newMetaCache()}
 }
 
-// Forget olvida lo que se sabía de un archivo que ha cambiado.
+// Forget drops what was known about a file that has changed.
 func (h *Handler) Forget(bucketID int64, key string) { h.meta.forget(metaKey{bucketID, key}) }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -75,8 +75,8 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// resolve elige el CDN por el dominio y, si ninguno lo usa, por el primer
-// tramo de la ruta. Devuelve también la ruta dentro del CDN.
+// resolve picks the CDN by domain and, when none uses it, by the first
+// segment of the path. It also returns the path inside the CDN.
 func (h *Handler) resolve(r *http.Request) (domain.CDN, string, error) {
 	path := strings.TrimPrefix(r.URL.Path, "/")
 	c, err := h.cdns.CDNByDomain(r.Context(), hostName(r.Host))
@@ -105,7 +105,7 @@ func setCORS(h http.Header, origin string) {
 	h.Set("Access-Control-Expose-Headers", "Content-Length, Content-Range, ETag")
 }
 
-// allow aplica el límite de peticiones del CDN y responde 429 si se supera.
+// allow applies the CDN's request limit and answers 429 when exceeded.
 func (h *Handler) allow(w http.ResponseWriter, r *http.Request, c domain.CDN) bool {
 	if c.RateLimit == 0 {
 		return true
@@ -129,7 +129,7 @@ func (h *Handler) serve(w http.ResponseWriter, r *http.Request, c domain.CDN, pa
 	if err != nil {
 		return err
 	}
-	app.Prefix = prefix // la app, reducida a la carpeta publicada
+	app.Prefix = prefix // the app, narrowed to the published folder
 	if isConditional(r) || r.Header.Get("If-Range") != "" {
 		f, err := h.stat(r, app, name)
 		if err != nil {
@@ -140,7 +140,7 @@ func (h *Handler) serve(w http.ResponseWriter, r *http.Request, c domain.CDN, pa
 			w.WriteHeader(http.StatusNotModified)
 			return nil
 		}
-		// Un rango de una versión anterior no sirve: se envía el archivo entero.
+		// A range of an earlier version is useless: the whole file is sent.
 		if ifRange := r.Header.Get("If-Range"); ifRange != "" && ifRange != f.ETag {
 			r.Header.Del("Range")
 		}

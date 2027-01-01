@@ -26,13 +26,13 @@ func (s *Store) DeleteToken(ctx context.Context, userID, id int64) error {
 	return s.exec(ctx, "DELETE FROM tokens WHERE id=? AND user_id=?", id, userID)
 }
 
-// UserByToken valida un token de archivos vigente de un usuario activo.
+// UserByToken validates a current file token of an active user.
 func (s *Store) UserByToken(ctx context.Context, hash string) (domain.User, error) {
 	u, _, err := s.useToken(ctx, hash, "t.scope=''")
 	return u, err
 }
 
-// UserByManagementToken es UserByToken para la API de gestión.
+// UserByManagementToken is UserByToken for the management API.
 func (s *Store) UserByManagementToken(ctx context.Context, hash string) (domain.User, domain.Token, error) {
 	return s.useToken(ctx, hash, "t.scope<>''")
 }
@@ -47,7 +47,7 @@ func (s *Store) useToken(ctx context.Context, hash, kind string) (domain.User, d
 	if err != nil {
 		return domain.User{}, domain.Token{}, s.mapErr(err)
 	}
-	if now-t.LastUsed >= 60 { // evita una escritura por petición
+	if now-t.LastUsed >= 60 { // avoids a write on every request
 		_, _ = s.db.ExecContext(ctx, "UPDATE tokens SET last_used_at=? WHERE id=?", now, t.ID)
 	}
 	return u, t, nil

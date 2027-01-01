@@ -45,7 +45,7 @@ func (s *Store) CreateUser(ctx context.Context, u domain.User) (int64, error) {
 	return id, nil
 }
 
-// changeUser aplica un cambio y lo revierte si dejaría el sistema sin admin.
+// changeUser applies a change and reverts it if it would leave the system without an admin.
 func (s *Store) changeUser(ctx context.Context, q string, args ...any) error {
 	return s.tx(ctx, func(tx txn) error {
 		if err := txExec(tx, q, args...); err != nil {
@@ -70,7 +70,7 @@ func (s *Store) DeleteUser(ctx context.Context, id int64) error {
 	return s.changeUser(ctx, "DELETE FROM users WHERE id=?", id)
 }
 
-// SetPassword cambia la contraseña y cierra todas las sesiones del usuario.
+// SetPassword changes the password and closes all the user's sessions.
 func (s *Store) SetPassword(ctx context.Context, id int64, hash string) error {
 	return s.tx(ctx, func(tx txn) error {
 		if err := txExec(tx, "UPDATE users SET password_hash=? WHERE id=?", hash, id); err != nil {

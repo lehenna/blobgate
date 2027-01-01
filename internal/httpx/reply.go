@@ -1,4 +1,4 @@
-// Package httpx es lo que comparten los tres servidores: la API, el panel y los CDN.
+// Package httpx is what the three servers share: the API, the panel and the CDNs.
 package httpx
 
 import (
@@ -7,7 +7,7 @@ import (
 	"net/http"
 )
 
-// JSON responde con v. Las respuestas JSON nunca se guardan en caché.
+// JSON answers with v. JSON responses are never cached.
 func JSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
@@ -15,12 +15,12 @@ func JSON(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-// Error responde con un mensaje de error.
+// Error answers with an error message.
 func Error(w http.ResponseWriter, status int, msg string) {
 	JSON(w, status, map[string]string{"error": msg})
 }
 
-// Fail traduce err a su código y mensaje y responde con ellos.
+// Fail turns err into its status and message and answers with them.
 func Fail(w http.ResponseWriter, err error) {
 	status, msg := Status(err)
 	Error(w, status, msg)
@@ -30,7 +30,7 @@ type Pinger interface {
 	Ping(ctx context.Context) error
 }
 
-// Health responde 200 si la base de datos está disponible.
+// Health answers 200 when the database is available.
 func Health(db Pinger) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if err := db.Ping(r.Context()); err != nil {

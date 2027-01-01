@@ -21,23 +21,23 @@ func TestLoad(t *testing.T) {
 	}
 	c, err = load(map[string]string{"BLOBGATE_MASTER_KEY": key, "BLOBGATE_PANEL_ADDR": "0.0.0.0:2562"})
 	if err != nil || !c.ExposedWithoutTLS() {
-		t.Fatal("falta el aviso de exposición", err)
+		t.Fatal("missing the exposure warning", err)
 	}
 	c, err = load(map[string]string{"BLOBGATE_MASTER_KEY": key, "BLOBGATE_PANEL_ADDR": ":2562", "BLOBGATE_PUBLIC_URL": "https://x.test"})
 	if err != nil || c.ExposedWithoutTLS() || !c.SecureCookies() {
-		t.Fatal("https no reconocido", err)
+		t.Fatal("https not recognized", err)
 	}
 	for name, m := range map[string]map[string]string{
-		"sin clave":     {},
-		"clave corta":   {"BLOBGATE_MASTER_KEY": "corta"},
-		"clave doble":   {"BLOBGATE_MASTER_KEY": key, "BLOBGATE_MASTER_KEY_FILE": f},
-		"mismo puerto":  {"BLOBGATE_MASTER_KEY": key, "BLOBGATE_PANEL_ADDR": ":1", "BLOBGATE_API_ADDR": ":1"},
-		"medio TLS":     {"BLOBGATE_MASTER_KEY": key, "BLOBGATE_TLS_CERT": "x"},
-		"URL no válida": {"BLOBGATE_MASTER_KEY": key, "BLOBGATE_PUBLIC_URL": "blob.test"},
-		"proxy malo":    {"BLOBGATE_MASTER_KEY": key, "BLOBGATE_TRUSTED_PROXIES": "nginx"},
+		"no key":      {},
+		"short key":   {"BLOBGATE_MASTER_KEY": "short"},
+		"double key":  {"BLOBGATE_MASTER_KEY": key, "BLOBGATE_MASTER_KEY_FILE": f},
+		"same port":   {"BLOBGATE_MASTER_KEY": key, "BLOBGATE_PANEL_ADDR": ":1", "BLOBGATE_API_ADDR": ":1"},
+		"half TLS":    {"BLOBGATE_MASTER_KEY": key, "BLOBGATE_TLS_CERT": "x"},
+		"invalid URL": {"BLOBGATE_MASTER_KEY": key, "BLOBGATE_PUBLIC_URL": "blob.test"},
+		"bad proxy":   {"BLOBGATE_MASTER_KEY": key, "BLOBGATE_TRUSTED_PROXIES": "nginx"},
 	} {
 		if _, err := load(m); err == nil {
-			t.Errorf("%s: aceptado", name)
+			t.Errorf("%s: accepted", name)
 		}
 	}
 }
@@ -45,14 +45,14 @@ func TestLoad(t *testing.T) {
 func TestCDNAddr(t *testing.T) {
 	env := map[string]string{"BLOBGATE_MASTER_KEY": strings.Repeat("k", 32)}
 	if c, err := load(env); err != nil || c.CDNAddr != "127.0.0.1:2564" {
-		t.Fatal("el CDN debe estar activo por defecto", err)
+		t.Fatal("the CDN must be on by default", err)
 	}
 	env["BLOBGATE_CDN_ADDR"] = "off"
 	if c, err := load(env); err != nil || c.CDNAddr != "" {
-		t.Fatal("off debe cerrar el puerto", err)
+		t.Fatal("off must close the port", err)
 	}
 	env["BLOBGATE_CDN_ADDR"] = "127.0.0.1:2563"
 	if _, err := load(env); err == nil {
-		t.Fatal("puerto repetido aceptado")
+		t.Fatal("repeated port accepted")
 	}
 }

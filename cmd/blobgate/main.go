@@ -1,4 +1,4 @@
-// Blobgate: pasarela ligera entre aplicaciones y almacenamiento S3.
+// Blobgate: a light gateway between applications and S3 storage.
 package main
 
 import (
@@ -27,7 +27,7 @@ import (
 	"blobgate/web"
 )
 
-// version se fija al compilar: -ldflags "-X main.version=1.2.3".
+// version is set at build time: -ldflags "-X main.version=1.2.3".
 var version = "dev"
 
 const usage = `Usage: blobgate <command>
@@ -65,13 +65,13 @@ func main() {
 	}
 }
 
-// listener es un puerto del servicio y lo que responde en él.
+// listener is a port of the service and what answers on it.
 type listener struct {
 	name, addr string
 	handler    http.Handler
 }
 
-// serve es el único sitio donde se unen las piezas concretas.
+// serve is the only place where the concrete pieces are wired together.
 func serve() error {
 	cfg, err := config.Load(os.Getenv)
 	if err != nil {
@@ -106,7 +106,7 @@ func serve() error {
 	return run(ctx, cfg, listeners)
 }
 
-// build crea lo que se atiende en cada puerto.
+// build creates what is served on each port.
 func build(ctx context.Context, cfg *config.Config, st *store.Store, ciph *auth.Cipher) ([]listener, error) {
 	options, err := settings.New(ctx, st, settings.Values{CDN: true, MaxUploads: cfg.MaxUploads, TrustedProxies: cfg.TrustedProxiesList})
 	if err != nil {
@@ -128,7 +128,7 @@ func build(ctx context.Context, cfg *config.Config, st *store.Store, ciph *auth.
 	return append(listeners, listener{"cdn", cfg.CDNAddr, public}), nil
 }
 
-// run atiende todos los puertos hasta que uno falle o se pida parar.
+// run serves every port until one fails or a stop is requested.
 func run(ctx context.Context, cfg *config.Config, listeners []listener) error {
 	var servers []*http.Server
 	errs := make(chan error, len(listeners))
@@ -167,7 +167,7 @@ func accept(cfg *config.Config, srv *http.Server, ln net.Listener) error {
 }
 
 func server(addr string, h http.Handler) *http.Server {
-	// Sin límite total: los archivos grandes tardan. httpx corta las transferencias paradas.
+	// No total limit: large files take long. httpx cuts stalled transfers.
 	return &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 2 * time.Minute, MaxHeaderBytes: 32 << 10,
 		ErrorLog: slog.NewLogLogger(slog.Default().Handler(), slog.LevelWarn)}
 }
@@ -220,7 +220,7 @@ func healthcheck() error {
 	scheme, client := "http", &http.Client{Timeout: 4 * time.Second}
 	if os.Getenv("BLOBGATE_TLS_CERT") != "" {
 		scheme = "https"
-		// Es una llamada a este mismo servidor y el certificado es para el nombre público.
+		// It is a call to this same server and the certificate is for the public name.
 		client.Transport = &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}
 	}
 	res, err := client.Get(scheme + "://" + net.JoinHostPort(host, port) + "/healthz")
@@ -241,8 +241,8 @@ func openStore(db config.Database) (*store.Store, error) {
 	return store.Open(db.DataDir)
 }
 
-// openExisting es openStore para los comandos sueltos: no crea un directorio
-// vacío si se ejecutan en el sitio equivocado.
+// openExisting is openStore for one-off commands: it does not create an empty
+// directory when they run in the wrong place.
 func openExisting() (*store.Store, config.Database, error) {
 	db, err := config.LoadDatabase(os.Getenv)
 	if err != nil {
@@ -257,9 +257,9 @@ func openExisting() (*store.Store, config.Database, error) {
 	return st, db, err
 }
 
-// migrate copia los datos de la base en uso a otra. La de origen no se toca.
+// migrate copies the data of the database in use to another. The source is not touched.
 func migrate(args []string) error {
-	// La dirección lleva contraseña: también se puede dar por variable.
+	// The address carries a password: it can also be given as a variable.
 	target := os.Getenv("BLOBGATE_MIGRATE_TO")
 	if len(args) == 1 {
 		target = args[0]

@@ -1,4 +1,4 @@
-// Package objects habla con los buckets S3 registrados.
+// Package objects talks to the registered S3 buckets.
 package objects
 
 import (
@@ -24,7 +24,7 @@ const (
 	partSize    = 8 << 20
 	maxPartSize = 64 << 20
 	maxParts    = 10000
-	// MaxSize es el mayor archivo admitido con la memoria por subida acotada.
+	// MaxSize is the largest file accepted with bounded memory per upload.
 	MaxSize = int64(maxPartSize) * maxParts
 )
 
@@ -37,7 +37,7 @@ var (
 	ErrBody     = errors.New("upload interrupted")
 )
 
-// Buckets da los datos de un bucket registrado.
+// Buckets gives the data of a registered bucket.
 type Buckets interface {
 	Bucket(ctx context.Context, id int64) (domain.Bucket, error)
 }
@@ -55,8 +55,8 @@ type Service struct {
 	changed []func(bucketID int64, key string)
 }
 
-// OnChange avisa de cada archivo escrito o borrado. Se llama antes de atender
-// peticiones, no en marcha.
+// OnChange reports every file written or deleted. It is called before serving
+// requests, not while running.
 func (s *Service) OnChange(fn func(bucketID int64, key string)) {
 	s.changed = append(s.changed, fn)
 }
@@ -87,7 +87,7 @@ func New(st Buckets, c *auth.Cipher, maxUploads int) *Service {
 				IdleConnTimeout:       90 * time.Second,
 				ForceAttemptHTTP2:     true,
 			},
-			// Una redirección reenviaría la petición a otro servidor.
+			// A redirect would resend the request to another server.
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		},
 	}
@@ -95,8 +95,8 @@ func New(st Buckets, c *auth.Cipher, maxUploads int) *Service {
 	return s
 }
 
-// SetMaxUploads cambia cuántas subidas se atienden a la vez. Las que están en
-// curso terminan con el límite anterior.
+// SetMaxUploads changes how many uploads are served at once. Those in
+// progress finish with the previous limit.
 func (s *Service) SetMaxUploads(n int) {
 	if old := s.slots.Load(); old != nil && cap(*old) == n {
 		return
@@ -128,7 +128,7 @@ func (s *Service) client(b domain.Bucket) (*s3.Client, error) {
 	return c, nil
 }
 
-// Forget descarta el cliente de un bucket borrado (SQLite puede reutilizar su id).
+// Forget drops the client of a deleted bucket (SQLite may reuse its id).
 func (s *Service) Forget(id int64) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

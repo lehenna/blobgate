@@ -1,4 +1,4 @@
-// Package config lee la configuración desde variables de entorno.
+// Package config reads the configuration from environment variables.
 package config
 
 import (
@@ -17,21 +17,21 @@ import (
 type Config struct {
 	PanelAddr      string
 	APIAddr        string
-	CDNAddr        string   // "" = puerto cerrado
-	PublicURL      *url.URL // nil si no se configuró
+	CDNAddr        string   // "" = port closed
+	PublicURL      *url.URL // nil when not configured
 	TrustedProxies []netip.Prefix
 
-	TrustedProxiesList string // como se escribió, para las opciones del panel
+	TrustedProxiesList string // as written, for the panel's options
 	TLSCert            string
 	TLSKey             string
 	DataDir            string
-	DatabaseURL        string // "" = SQLite en DataDir
+	DatabaseURL        string // "" = SQLite in DataDir
 	MasterKey          string
 	AdminPassword      string
 	MaxUploads         int
 }
 
-// Load construye la configuración. getenv suele ser os.Getenv.
+// Load builds the configuration. getenv is usually os.Getenv.
 func Load(getenv func(string) string) (*Config, error) {
 	def := func(name, fallback string) string {
 		if v := strings.TrimSpace(getenv(name)); v != "" {
@@ -89,7 +89,7 @@ func Load(getenv func(string) string) (*Config, error) {
 	return c, nil
 }
 
-// listeners son las direcciones en las que escucha el servicio.
+// listeners are the addresses the service listens on.
 func (c *Config) listeners() []string {
 	all := []string{c.PanelAddr, c.APIAddr}
 	if c.CDNAddr != "" {
@@ -112,7 +112,7 @@ func (c *Config) checkAddresses() error {
 	return nil
 }
 
-// secret lee NAME o, como alternativa, el archivo indicado en NAME_FILE.
+// secret reads NAME or, alternatively, the file named in NAME_FILE.
 func secret(getenv func(string) string, name string) (string, error) {
 	v, file := getenv(name), getenv(name+"_FILE")
 	if v != "" && file != "" {
@@ -128,14 +128,14 @@ func secret(getenv func(string) string, name string) (string, error) {
 	return strings.TrimRight(string(b), "\r\n"), nil
 }
 
-// SecureCookies indica si el navegador llega al panel por HTTPS.
+// SecureCookies tells whether the browser reaches the panel over HTTPS.
 func (c *Config) SecureCookies() bool {
 	return c.TLSCert != "" || (c.PublicURL != nil && c.PublicURL.Scheme == "https")
 }
 
-// ExposedWithoutTLS indica si algún puerto con credenciales escucha fuera de localhost sin HTTPS conocido.
+// ExposedWithoutTLS tells whether a port with credentials listens beyond localhost without known HTTPS.
 func (c *Config) ExposedWithoutTLS() bool {
-	// Los CDN no llevan credenciales: solo cuentan el panel y la API.
+	// CDNs carry no credentials: only the panel and the API count.
 	return !c.SecureCookies() && (!isLoopback(c.PanelAddr) || !isLoopback(c.APIAddr))
 }
 
@@ -148,11 +148,11 @@ func isLoopback(addr string) bool {
 	return err == nil && ip.IsLoopback()
 }
 
-// Database dice dónde se guardan los datos. La usan también los comandos que no
-// necesitan el resto de la configuración.
+// Database says where the data is kept. Commands that do not need the rest of
+// the configuration use it too.
 type Database struct {
 	DataDir string
-	URL     string // PostgreSQL; "" = SQLite en DataDir
+	URL     string // PostgreSQL; "" = SQLite in DataDir
 }
 
 func LoadDatabase(getenv func(string) string) (Database, error) {

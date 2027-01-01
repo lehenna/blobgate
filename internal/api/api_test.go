@@ -37,7 +37,7 @@ func setup(t *testing.T) *env {
 	t.Helper()
 	ctx := context.Background()
 	st := storetest.Open(t)
-	c, _ := auth.NewCipher("prueba")
+	c, _ := auth.NewCipher("test")
 	fake := s3test.New()
 	fake.AccessKey = "AK"
 	up := httptest.NewServer(fake)
@@ -57,7 +57,7 @@ func check(t *testing.T, err error) {
 	}
 }
 
-// token crea un usuario "solo API" con permisos sobre la app a.
+// token creates an "API only" user with permissions on app a.
 func (e *env) token(p access.Perm) string {
 	ctx := context.Background()
 	tok := auth.TokenPrefix + auth.RandomString()
@@ -91,14 +91,14 @@ func (e *env) do(method, path, tok, body string, hdr ...string) (*http.Response,
 func (e *env) status(want int, method, path, tok, body string) {
 	e.t.Helper()
 	if res, b := e.do(method, path, tok, body); res.StatusCode != want {
-		e.t.Errorf("%s %s = %d %s, se esperaba %d", method, path, res.StatusCode, b, want)
+		e.t.Errorf("%s %s = %d %s, expected %d", method, path, res.StatusCode, b, want)
 	}
 }
 
 func TestPermissionMatrix(t *testing.T) {
 	e := setup(t)
 	const obj = "/v1/apps/a/objects/f.txt"
-	e.status(201, "PUT", obj, e.token(access.All), "hola")
+	e.status(201, "PUT", obj, e.token(access.All), "hello")
 	for i := range 16 {
 		p := access.Perm{Read: i&1 != 0, Write: i&2 != 0, Delete: i&4 != 0, Manage: i&8 != 0}
 		tok := e.token(p)
@@ -114,8 +114,8 @@ func TestPermissionMatrix(t *testing.T) {
 		e.status(code(p.Read, 200), "GET", obj, tok, "")
 		e.status(code(p.Read, 200), "HEAD", obj, tok, "")
 		e.status(code(p.Read, 200), "GET", "/v1/apps/a/objects", tok, "")
-		e.status(code(p.Write, 201), "PUT", obj, tok, "hola")
-		e.status(code(p.Delete, 204), "DELETE", "/v1/apps/a/objects/otro", tok, "")
+		e.status(code(p.Write, 201), "PUT", obj, tok, "hello")
+		e.status(code(p.Delete, 204), "DELETE", "/v1/apps/a/objects/other", tok, "")
 		e.status(404, "GET", "/v1/apps/b/objects", tok, "")
 		e.status(404, "PUT", "/v1/apps/b/objects/x", tok, "x")
 	}
@@ -123,7 +123,7 @@ func TestPermissionMatrix(t *testing.T) {
 
 func TestUnauthorized(t *testing.T) {
 	e := setup(t)
-	for _, tok := range []string{"", "x", "bg_falso"} {
+	for _, tok := range []string{"", "x", "bg_fake"} {
 		e.status(401, "GET", "/v1/me", tok, "")
 		e.status(401, "PUT", "/v1/apps/a/objects/x", tok, "x")
 	}
@@ -134,7 +134,7 @@ func TestPathsStayInsideApp(t *testing.T) {
 	e := setup(t)
 	tok := e.token(access.All)
 	for _, p := range []string{"%2e%2e/b/x", "%2e%2e%2fb%2fx", "x/%2e%2e/%2e%2e/b/x", "../b/x", "..%5cb", "a%00b", "a//b", "a%2f%2fb", "dir/", "%2fx"} {
-		// Conexión directa: el cliente de Go limpiaría la ruta antes de enviarla.
+		// Direct connection: Go's client would clean the path before sending it.
 		c, err := net.Dial("tcp", e.srv.Listener.Addr().String())
 		check(t, err)
 		fmt.Fprintf(c, "PUT /v1/apps/a/objects/%s HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer %s\r\nContent-Length: 1\r\nConnection: close\r\n\r\nx", p, tok)
@@ -142,11 +142,11 @@ func TestPathsStayInsideApp(t *testing.T) {
 		check(t, err)
 		c.Close()
 		if res.StatusCode < 300 {
-			t.Errorf("%s aceptada (%d)", p, res.StatusCode)
+			t.Errorf("%s accepted (%d)", p, res.StatusCode)
 		}
 	}
 	if k := e.s3.Keys(); len(k) != 0 {
-		t.Fatal("se guardó algo:", k)
+		t.Fatal("something was stored:", k)
 	}
 	e.status(400, "GET", "/v1/apps/a/objects?prefix=../b", tok, "")
 }
@@ -154,13 +154,13 @@ func TestPathsStayInsideApp(t *testing.T) {
 func TestRoundTrip(t *testing.T) {
 	e := setup(t)
 	tok := e.token(access.All)
-	path := "/v1/apps/a/objects/fotos/a%C3%B1o%20%25%23%3F.txt"
+	path := "/v1/apps/a/objects/photos/caf%C3%A9%20%25%23%3F.txt"
 	if res, b := e.do("PUT", path, tok, "0123456789", "Content-Type", "text/plain"); res.StatusCode != 201 {
 		t.Fatal(b)
 	}
-	e.status(201, "PUT", "/v1/apps/a/objects/raiz", tok, "")
+	e.status(201, "PUT", "/v1/apps/a/objects/root", tok, "")
 	e.status(201, "PUT", "/v1/apps/a/objects/zeta", tok, "z")
-	if k := e.s3.Keys(); !reflect.DeepEqual(k, []string{"b/apps/a/fotos/año %#?.txt", "b/apps/a/raiz", "b/apps/a/zeta"}) {
+	if k := e.s3.Keys(); !reflect.DeepEqual(k, []string{"b/apps/a/photos/café %#?.txt", "b/apps/a/root", "b/apps/a/zeta"}) {
 		t.Fatal(k)
 	}
 	res, b := e.do("GET", path, tok, "")
@@ -177,7 +177,7 @@ func TestRoundTrip(t *testing.T) {
 	if res, _ = e.do("HEAD", path, tok, ""); res.ContentLength != 10 {
 		t.Fatal(res.ContentLength)
 	}
-	// Paginación por carpetas: una carpeta y dos archivos, de uno en uno.
+	// Paging by folders: one folder and two files, one at a time.
 	var seen []string
 	cursor := ""
 	for range 3 {
@@ -190,10 +190,10 @@ func TestRoundTrip(t *testing.T) {
 		}
 		cursor = l.Next
 	}
-	if !reflect.DeepEqual(seen, []string{"fotos/", "raiz", "zeta"}) || cursor != "" {
+	if !reflect.DeepEqual(seen, []string{"photos/", "root", "zeta"}) || cursor != "" {
 		t.Fatal(seen, cursor)
 	}
-	if _, b = e.do("GET", "/v1/apps/a/objects?recursive=true", tok, ""); !strings.Contains(b, "fotos/año") {
+	if _, b = e.do("GET", "/v1/apps/a/objects?recursive=true", tok, ""); !strings.Contains(b, "photos/café") {
 		t.Fatal(b)
 	}
 	e.status(204, "DELETE", path, tok, "")
@@ -209,7 +209,7 @@ func TestPartBoundaries(t *testing.T) {
 		for _, known := range []bool{true, false} {
 			var body io.Reader = bytes.NewReader(data)
 			if !known {
-				body = io.MultiReader(body) // oculta el tamaño: chunked
+				body = io.MultiReader(body) // hides the size: chunked
 			}
 			req, _ := http.NewRequest("PUT", e.srv.URL+"/v1/apps/a/objects/f", body)
 			req.Header.Set("Authorization", "Bearer "+tok)
@@ -218,13 +218,13 @@ func TestPartBoundaries(t *testing.T) {
 			res.Body.Close()
 			_, got := e.do("GET", "/v1/apps/a/objects/f", tok, "")
 			if res.StatusCode != 201 || got != string(data) {
-				t.Errorf("tamaño %d (conocido=%v): estado %d, %d bytes devueltos", n, known, res.StatusCode, len(got))
+				t.Errorf("size %d (known=%v): status %d, %d bytes returned", n, known, res.StatusCode, len(got))
 			}
 		}
 	}
 }
 
-// Una subida cortada no debe dejar un archivo truncado ni partes sueltas.
+// A cut upload must not leave a truncated file or loose parts.
 func TestInterruptedUpload(t *testing.T) {
 	e := setup(t)
 	tok := e.token(access.All)
@@ -248,12 +248,12 @@ func TestInterruptedUpload(t *testing.T) {
 			break
 		}
 		if time.Now().After(deadline) {
-			t.Fatalf("pendientes=%d abortadas=%d", pending, aborted)
+			t.Fatalf("pending=%d aborted=%d", pending, aborted)
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
 	if k := e.s3.Keys(); len(k) != 0 {
-		t.Fatal("archivo truncado guardado:", k)
+		t.Fatal("truncated file stored:", k)
 	}
 }
 
@@ -268,7 +268,7 @@ func (z *zeros) Read(p []byte) (int, error) {
 	return int(n), nil
 }
 
-// Una subida de 1 GiB debe usar una cantidad de memoria pequeña y constante.
+// A 1 GiB upload must use a small, constant amount of memory.
 func TestLargeUploadMemory(t *testing.T) {
 	if testing.Short() {
 		t.Skip()
@@ -293,7 +293,7 @@ func TestLargeUploadMemory(t *testing.T) {
 		}
 	}()
 	const size = 1 << 30
-	req, _ := http.NewRequest("PUT", e.srv.URL+"/v1/apps/a/objects/grande", &zeros{size})
+	req, _ := http.NewRequest("PUT", e.srv.URL+"/v1/apps/a/objects/large", &zeros{size})
 	req.ContentLength = size
 	req.Header.Set("Authorization", "Bearer "+tok)
 	res, err := http.DefaultClient.Do(req)
@@ -301,11 +301,11 @@ func TestLargeUploadMemory(t *testing.T) {
 	res.Body.Close()
 	close(stop)
 	used := (int64(peak.Load()) - int64(base.HeapInuse)) >> 20
-	t.Logf("memoria adicional máxima: %d MiB", used)
-	if res.StatusCode != 201 || e.s3.Size("b/apps/a/grande") != size {
-		t.Fatal(res.StatusCode, e.s3.Size("b/apps/a/grande"))
+	t.Logf("peak extra memory: %d MiB", used)
+	if res.StatusCode != 201 || e.s3.Size("b/apps/a/large") != size {
+		t.Fatal(res.StatusCode, e.s3.Size("b/apps/a/large"))
 	}
 	if used > 64 {
-		t.Errorf("demasiada memoria: %d MiB", used)
+		t.Errorf("too much memory: %d MiB", used)
 	}
 }

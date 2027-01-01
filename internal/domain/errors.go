@@ -1,4 +1,4 @@
-// Package domain reúne las entidades de Blobgate y sus reglas. No sabe de SQLite, S3 ni HTTP.
+// Package domain gathers Blobgate's entities and their rules. It knows nothing of SQLite, S3 or HTTP.
 package domain
 
 import (
@@ -27,7 +27,7 @@ const (
 
 var slugRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 
-// named valida el identificador y usa este como nombre si no se dio otro.
+// named validates the identifier and uses it as the name when no other was given.
 func named(slug, name *string) error {
 	*slug, *name = strings.TrimSpace(*slug), strings.TrimSpace(*name)
 	if !slugRe.MatchString(*slug) {
