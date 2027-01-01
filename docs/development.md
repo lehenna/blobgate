@@ -1,6 +1,6 @@
 # Development
 
-Requires Go 1.27, Node 22 or later and pnpm.
+Requires Go 1.27, Node 26 and pnpm.
 
 ```sh
 go run ./internal/s3test/cmd     # simulated S3 on 127.0.0.1:9100 (path-style)

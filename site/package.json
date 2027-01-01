@@ -2,19 +2,20 @@
   "name": "blobgate-site",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && sh scripts/add-demo.sh",
     "check": "astro check"
   },
   "dependencies": {
-    "@fontsource-variable/gabarito": "6.0.0",
-    "@fontsource-variable/jetbrains-mono": "6.0.0",
-    "@fontsource-variable/onest": "6.0.0",
+    "@fontsource-variable/gabarito": "6.0.1",
+    "@fontsource-variable/jetbrains-mono": "6.0.2",
+    "@fontsource-variable/onest": "6.0.2",
     "@sillarui/astro": "^1.5.0",
     "@sillarui/core": "^1.5.0",
     "@sillarui/preferences": "^1.5.0",
     "@sillarui/styles": "^1.5.0",
-    "astro": "^7.5.3"
+    "astro": "^7.5.7"
   }
 }

@@ -196,7 +196,7 @@ Remove `compose.api-port.yml` if only the containers in the `NETWORK` network us
 
 ## Without Docker
 
-Build the binary on any computer with Go 1.27, Node 22 or later and pnpm:
+Build the binary on any computer with Go 1.27, Node 26 and pnpm:
 
 ```sh
 pnpm --dir web install && pnpm --dir web build
