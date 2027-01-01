@@ -1,4 +1,4 @@
-// Package api expone la API REST para las apps consumidoras.
+// Package api exposes the REST API for consuming apps.
 package api
 
 import (
@@ -15,7 +15,7 @@ import (
 	"blobgate/internal/objects"
 )
 
-// Store es lo que la API necesita de la base de datos.
+// Store is what the API needs from the database.
 type Store interface {
 	httpx.Pinger
 	domain.AppFinder
@@ -23,7 +23,7 @@ type Store interface {
 	UserByToken(ctx context.Context, hash string) (domain.User, error)
 }
 
-// Files es lo que la API necesita del almacenamiento.
+// Files is what the API needs from storage.
 type Files interface {
 	httpx.Source
 	httpx.Sink
@@ -41,7 +41,7 @@ func New(st Store, files Files) http.Handler {
 	m.Handle("GET /healthz", httpx.Health(st))
 	m.HandleFunc("GET /v1/me", a.user(a.me))
 	m.HandleFunc("GET /v1/apps/{app}/objects", a.app(access.CanRead, a.list))
-	m.HandleFunc("GET /v1/apps/{app}/objects/{path...}", a.app(access.CanRead, a.get)) // incluye HEAD
+	m.HandleFunc("GET /v1/apps/{app}/objects/{path...}", a.app(access.CanRead, a.get)) // includes HEAD
 	m.HandleFunc("PUT /v1/apps/{app}/objects/{path...}", a.app(access.CanWrite, a.put))
 	m.HandleFunc("DELETE /v1/apps/{app}/objects/{path...}", a.app(access.CanDelete, a.delete))
 	return m

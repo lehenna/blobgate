@@ -22,11 +22,11 @@ func TestService(t *testing.T) {
 	var seen Values
 	s.OnChange(func(v Values) { seen = v })
 	if s.Values() != defaults || seen != defaults || s.Custom() || len(s.TrustedProxies()) != 1 {
-		t.Fatal("no parte de la instalación", s.Values())
+		t.Fatal("does not start from the installation", s.Values())
 	}
 	for _, bad := range []Values{{MaxUploads: 0}, {MaxUploads: 999}, {MaxUploads: 1, TrustedProxies: "nginx"}} {
 		if s.Save(ctx, bad) == nil {
-			t.Fatal("aceptado", bad)
+			t.Fatal("accepted", bad)
 		}
 	}
 	next := Values{CDN: false, MaxUploads: 4}
@@ -34,17 +34,17 @@ func TestService(t *testing.T) {
 		t.Fatal(err, seen)
 	}
 	if again := open(); again.Values() != next || !again.Custom() {
-		t.Fatal("no se guardó", again.Values())
+		t.Fatal("not saved", again.Values())
 	}
-	// Lo que no se cambió sigue a la instalación.
+	// What was not changed follows the installation.
 	if err := s.Save(ctx, Values{CDN: false, MaxUploads: 16, TrustedProxies: "10.0.0.0/8"}); err != nil {
 		t.Fatal(err)
 	}
 	defaults.TrustedProxies = "192.168.0.0/16"
 	if v := open().Values(); v.CDN || v.TrustedProxies != "192.168.0.0/16" {
-		t.Fatal("no sigue a la instalación", v)
+		t.Fatal("does not follow the installation", v)
 	}
 	if err := s.Reset(ctx); err != nil || open().Values() != defaults || open().Custom() {
-		t.Fatal("no volvió a la instalación", err)
+		t.Fatal("did not go back to the installation", err)
 	}
 }

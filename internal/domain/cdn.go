@@ -9,13 +9,13 @@ import (
 	"blobgate/internal/fault"
 )
 
-// CacheMode decide cómo guardan los archivos navegadores y proxies.
+// CacheMode decides how browsers and proxies keep the files.
 type CacheMode string
 
 const (
-	CacheRevalidate CacheMode = "revalidate" // pregunta siempre: los cambios se ven al momento
-	CacheTTL        CacheMode = "ttl"        // durante MaxAge segundos
-	CacheImmutable  CacheMode = "immutable"  // un año: cambiar exige otro nombre
+	CacheRevalidate CacheMode = "revalidate" // always asks: changes show at once
+	CacheTTL        CacheMode = "ttl"        // for MaxAge seconds
+	CacheImmutable  CacheMode = "immutable"  // one year: changing requires another name
 )
 
 const (
@@ -40,29 +40,29 @@ var (
 	originRe = regexp.MustCompile(`^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?$`)
 )
 
-// CDN publica sin token las carpetas montadas, y nada más.
+// CDN publishes the mounted folders without a token, and nothing else.
 type CDN struct {
 	ID        int64     `json:"-"`
 	Slug      string    `json:"slug"`
 	Name      string    `json:"name"`
-	Domain    string    `json:"domain"` // opcional
+	Domain    string    `json:"domain"` // optional
 	Cache     CacheMode `json:"cache"`
-	MaxAge    int       `json:"maxAge"`    // segundos, solo con CacheTTL
-	RateLimit int       `json:"rateLimit"` // peticiones por minuto e IP; 0 = sin límite
+	MaxAge    int       `json:"maxAge"`    // seconds, only with CacheTTL
+	RateLimit int       `json:"rateLimit"` // requests per minute and IP; 0 = no limit
 	Burst     int       `json:"burst"`
-	CORS      string    `json:"cors"` // origen permitido; "" = sin CORS
+	CORS      string    `json:"cors"` // allowed origin; "" = no CORS
 	Mounts    []Mount   `json:"mounts"`
 }
 
-// Mount publica la carpeta Folder de una app en la ruta Path del CDN.
+// Mount publishes the Folder of an app at the Path of the CDN.
 type Mount struct {
-	Path   string `json:"path"`   // "" es la raíz
-	App    string `json:"app"`    // identificador de la app
-	Folder string `json:"folder"` // "" es toda la app
-	Target App    `json:"-"`      // la app, al leer de la base de datos
+	Path   string `json:"path"`   // "" is the root
+	App    string `json:"app"`    // app identifier
+	Folder string `json:"folder"` // "" is the whole app
+	Target App    `json:"-"`      // the app, when read from the database
 }
 
-// Normalize limpia la configuración de un CDN y la valida.
+// Normalize cleans up the configuration of a CDN and validates it.
 func (c *CDN) Normalize() error {
 	if err := named(&c.Slug, &c.Name); err != nil {
 		return err
@@ -131,8 +131,8 @@ func (c *CDN) normalizeMounts() error {
 	return nil
 }
 
-// Resolve elige el montaje más específico para una ruta pública y devuelve el
-// resto de la ruta, relativo a su carpeta.
+// Resolve picks the most specific mount for a public path and returns the
+// rest of the path, relative to its folder.
 func (c CDN) Resolve(path string) (Mount, string, bool) {
 	var best Mount
 	rest, found := "", false
@@ -148,7 +148,7 @@ func (c CDN) Resolve(path string) (Mount, string, bool) {
 	return best, rest, found
 }
 
-// CacheControl es la cabecera de los archivos que sirve este CDN.
+// CacheControl is the header of the files this CDN serves.
 func (c CDN) CacheControl() string {
 	switch c.Cache {
 	case CacheRevalidate:

@@ -21,7 +21,7 @@ type AppAccess struct {
 	Perm access.Perm
 }
 
-// Normalize limpia los datos de una app nueva y los valida.
+// Normalize cleans up the data of a new app and validates it.
 func (a *App) Normalize() error {
 	if err := named(&a.Slug, &a.Name); err != nil {
 		return err
@@ -31,12 +31,12 @@ func (a *App) Normalize() error {
 	return err
 }
 
-// AppFinder busca una app activa junto con los permisos de un usuario sobre ella.
+// AppFinder looks up an active app together with a user's permissions on it.
 type AppFinder interface {
 	AppFor(ctx context.Context, u User, slug string) (App, access.Perm, error)
 }
 
-// Authorize devuelve la app solo si el usuario tiene el permiso pedido.
+// Authorize returns the app only if the user has the requested permission.
 func Authorize(ctx context.Context, apps AppFinder, u User, slug string, allowed func(access.Perm) bool) (App, error) {
 	app, perm, err := apps.AppFor(ctx, u, slug)
 	if err != nil {

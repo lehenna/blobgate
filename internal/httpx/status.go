@@ -11,7 +11,7 @@ import (
 	"blobgate/internal/objects"
 )
 
-// Status traduce un error a código HTTP y mensaje seguro para el cliente.
+// Status turns an error into an HTTP status and a message safe for the client.
 func Status(err error) (int, string) {
 	switch {
 	case errors.Is(err, objects.ErrNotFound), errors.Is(err, domain.ErrNotFound):

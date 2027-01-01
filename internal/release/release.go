@@ -1,5 +1,5 @@
-// Package release consulta la última versión publicada. Solo cuando se pide:
-// Blobgate no llama a ningún sitio por su cuenta.
+// Package release looks up the latest published version. Only when asked:
+// Blobgate calls nowhere on its own.
 package release
 
 import (
@@ -13,7 +13,7 @@ import (
 	"blobgate/internal/fault"
 )
 
-// Latest es la API de GitHub con la última versión.
+// Latest is GitHub's API with the latest version.
 const Latest = "https://api.github.com/repos/lehenna/blobgate/releases/latest"
 
 const ErrCheck = fault.Rule("could not check for a new version: verify the server's internet access")
@@ -27,7 +27,7 @@ func New(url string) *Checker {
 	return &Checker{url, http.Client{Timeout: 10 * time.Second}}
 }
 
-// Latest devuelve la última versión, sin la "v" inicial.
+// Latest returns the latest version, without the leading "v".
 func (c *Checker) Latest(ctx context.Context) (string, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.URL, nil)
 	if err != nil {

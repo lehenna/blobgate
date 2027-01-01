@@ -6,7 +6,7 @@ RUN pnpm install --frozen-lockfile
 COPY web/ ./
 RUN pnpm build
 
-# Se compila en la máquina que construye y para la arquitectura de destino.
+# Compiled on the building machine, for the target architecture.
 FROM --platform=$BUILDPLATFORM golang:1.27 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -26,7 +26,7 @@ COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=build /blobgate /blobgate
 COPY --from=build --chown=65532:65532 --chmod=700 /data /data
 USER 65532:65532
-# Dentro del contenedor se escucha en todo; qué se expone lo decide el despliegue.
+# Inside the container it listens on everything; the deployment decides what is exposed.
 ENV BLOBGATE_PANEL_ADDR=0.0.0.0:2562 BLOBGATE_API_ADDR=0.0.0.0:2563 BLOBGATE_CDN_ADDR=0.0.0.0:2564 BLOBGATE_DATA_DIR=/data
 VOLUME /data
 EXPOSE 2562 2563 2564

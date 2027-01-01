@@ -22,12 +22,12 @@
   .lead { @apply text-lg text-ink-600 dark:text-ink-300; }
 }
 
-/* Ajustes sobre piezas de Sillar. */
+/* Adjustments to Sillar pieces. */
 .sl-browser-frame.shot > div { padding: 0; }
 .sl-browser-frame.shot img { display: block; width: 100%; height: auto; }
 .sl-section { --sl-section-space: 3.5rem; }
 .sl-code-box pre { overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
-/* Los colores de acento rotan para que la rejilla no sea monótona. */
+/* Accent colors rotate so the grid is not monotonous. */
 .features > .sl-feature-card:nth-child(3n + 2) { --sl-color-accent: #d9573f; }
 .features > .sl-feature-card:nth-child(3n) { --sl-color-accent: #b07a0e; }
 :root[data-theme='dark'] .features > .sl-feature-card:nth-child(3n + 2) { --sl-color-accent: #ff9d86; }

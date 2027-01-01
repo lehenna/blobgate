@@ -1,4 +1,4 @@
-// Package access define los permisos y traduce rutas de una app a claves S3.
+// Package access defines the permissions and turns paths of an app into S3 keys.
 package access
 
 import (
@@ -11,7 +11,7 @@ import (
 	"blobgate/internal/fault"
 )
 
-// Perm son los permisos de un usuario sobre una app.
+// Perm are a user's permissions on an app.
 type Perm struct {
 	Read   bool `json:"read"`
 	Write  bool `json:"write"`
@@ -19,12 +19,12 @@ type Perm struct {
 	Manage bool `json:"manage"`
 }
 
-// All es el conjunto completo, el que tiene un admin.
+// All is the complete set, the one an admin has.
 var All = Perm{Read: true, Write: true, Delete: true, Manage: true}
 
 func (p Perm) Any() bool { return p.Read || p.Write || p.Delete || p.Manage }
 
-// Los permisos sueltos, para pedir uno al autorizar.
+// The single permissions, to ask for one when authorizing.
 func CanRead(p Perm) bool   { return p.Read }
 func CanWrite(p Perm) bool  { return p.Write }
 func CanDelete(p Perm) bool { return p.Delete }
@@ -34,11 +34,11 @@ var ErrBadPath = errors.New("invalid path")
 
 const ErrBadPrefix = fault.Rule("invalid prefix: use segments of letters, numbers, '.', '_' or '-' separated by '/'")
 
-// maxKey es el límite de S3 para una clave, en bytes.
+// maxKey is S3's limit for a key, in bytes.
 const maxKey = 1024
 
-// Key une el prefijo de la app con una ruta de archivo. Es el único punto por
-// el que una ruta de usuario se convierte en clave S3.
+// Key joins the app's prefix with a file path. It is the only point where
+// a user's path becomes an S3 key.
 func Key(appPrefix, path string) (string, error) {
 	if err := checkPrefix(appPrefix); err != nil {
 		return "", err
@@ -49,7 +49,7 @@ func Key(appPrefix, path string) (string, error) {
 	return appPrefix + path, nil
 }
 
-// Folder devuelve el prefijo S3 de una carpeta de la app; "" es la raíz.
+// Folder returns the S3 prefix of an app's folder; "" is the root.
 func Folder(appPrefix, folder string) (string, error) {
 	folder = strings.TrimSuffix(folder, "/")
 	if folder == "" {
@@ -88,7 +88,7 @@ func checkPrefix(p string) error {
 
 var prefixRe = regexp.MustCompile(`^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$`)
 
-// NormalizePrefix valida el prefijo de una app y lo deja terminado en "/".
+// NormalizePrefix validates an app's prefix and leaves it ending in "/".
 func NormalizePrefix(p string) (string, error) {
 	p = strings.Trim(strings.TrimSpace(p), "/")
 	if len(p) > 256 || !prefixRe.MatchString(p) || !validSegments(p) {
@@ -97,7 +97,7 @@ func NormalizePrefix(p string) (string, error) {
 	return p + "/", nil
 }
 
-// Overlap indica si dos prefijos normalizados comparten espacio.
+// Overlap tells whether two normalized prefixes share space.
 func Overlap(a, b string) bool {
 	return strings.HasPrefix(a, b) || strings.HasPrefix(b, a)
 }

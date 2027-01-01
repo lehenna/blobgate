@@ -1,6 +1,6 @@
 name: CI
 
-# Pruebas en cada pull request. release.yml las repite antes de publicar.
+# Tests on every pull request. release.yml runs them again before publishing.
 on:
   pull_request:
   workflow_call:
@@ -38,21 +38,21 @@ jobs:
         run: |
           pnpm --dir web install --frozen-lockfile
           pnpm --dir web build
-      - name: Servicio
+      - name: Service
         run: |
           test -z "$(gofmt -l cmd internal web/embed.go)"
           go vet ./...
           go test ./...
-      - name: Servicio sobre PostgreSQL
+      - name: Service on PostgreSQL
         env:
           BLOBGATE_TEST_DATABASE_URL: postgres://postgres@localhost:5432/postgres?sslmode=disable
         run: go test -count=1 ./...
-      - name: Demo y página del proyecto
+      - name: Demo and project page
         run: |
           pnpm --dir web test
           pnpm --dir site install --frozen-lockfile
           pnpm --dir site build
-      - name: Instalador, con Docker simulado
+      - name: Installer, with a simulated Docker
         run: |
           sh deploy/test-install.sh dash
           sh deploy/test-install.sh bash
@@ -61,5 +61,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Instalador, con Docker y Swarm reales
+      - name: Installer, with real Docker and Swarm
         run: sh deploy/test-docker.sh

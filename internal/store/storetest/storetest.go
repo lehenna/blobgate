@@ -1,4 +1,4 @@
-// Package storetest abre la base de datos sobre la que corren las pruebas.
+// Package storetest opens the database the tests run on.
 package storetest
 
 import (
@@ -12,8 +12,8 @@ import (
 	"blobgate/internal/store"
 )
 
-// Open da una base vacía: SQLite o, con BLOBGATE_TEST_DATABASE_URL, un esquema
-// propio en ese PostgreSQL, así todas las pruebas sirven para los dos.
+// Open gives an empty database: SQLite or, with BLOBGATE_TEST_DATABASE_URL, its
+// own schema in that PostgreSQL, so every test serves both.
 func Open(t *testing.T) *store.Store {
 	t.Helper()
 	s, err := open(t)
@@ -31,12 +31,12 @@ func open(t *testing.T) (*store.Store, error) {
 	return store.OpenPostgres(Postgres(t))
 }
 
-// Postgres crea un esquema vacío y devuelve su dirección; sin PostgreSQL salta la prueba.
+// Postgres creates an empty schema and returns its address; without PostgreSQL it skips the test.
 func Postgres(t *testing.T) string {
 	t.Helper()
 	base := os.Getenv("BLOBGATE_TEST_DATABASE_URL")
 	if base == "" {
-		t.Skip("BLOBGATE_TEST_DATABASE_URL no está definida")
+		t.Skip("BLOBGATE_TEST_DATABASE_URL is not set")
 	}
 	u, err := url.Parse(base)
 	if err != nil {

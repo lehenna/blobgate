@@ -8,7 +8,7 @@ import (
 )
 
 const (
-	// metaTTL acota cuánto tarda en verse un cambio hecho directamente en el bucket.
+	// metaTTL bounds how long a change made directly in the bucket takes to show.
 	metaTTL    = time.Minute
 	maxEntries = 10_000
 )
@@ -23,17 +23,17 @@ type metaEntry struct {
 	until time.Time
 }
 
-// metaCache recuerda la versión de cada archivo para responder 304 sin ir a S3.
+// metaCache remembers each file's version to answer 304 without going to S3.
 type metaCache struct {
 	mu  sync.Mutex
 	m   map[metaKey]metaEntry
-	gen uint64 // cambia con cada escritura
+	gen uint64 // changes with every write
 	now func() time.Time
 }
 
 func newMetaCache() *metaCache { return &metaCache{m: map[metaKey]metaEntry{}, now: time.Now} }
 
-// get devuelve los datos guardados o los pide a load y los guarda.
+// get returns the stored data or asks load for it and keeps it.
 func (c *metaCache) get(k metaKey, load func() (*objects.File, error)) (*objects.File, error) {
 	c.mu.Lock()
 	e, ok := c.m[k]
@@ -48,7 +48,7 @@ func (c *metaCache) get(k metaKey, load func() (*objects.File, error)) (*objects
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if c.gen != gen { // se escribió algo mientras se leía: podría ser ya antiguo
+	if c.gen != gen { // something was written while reading: it may already be stale
 		return f, nil
 	}
 	if len(c.m) >= maxEntries {

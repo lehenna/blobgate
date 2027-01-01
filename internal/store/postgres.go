@@ -13,14 +13,14 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
-// OpenPostgres usa un PostgreSQL que se administra fuera de Blobgate: su
-// disponibilidad, réplicas y copias son cosa de quien lo instala.
+// OpenPostgres uses a PostgreSQL administered outside Blobgate: its
+// availability, replicas and copies are up to whoever installs it.
 func OpenPostgres(url string) (*Store, error) {
 	db, err := sql.Open("pgx", url)
 	if err != nil {
 		return nil, err
 	}
-	// Tras un corte o un cambio de principal, las conexiones viejas no sirven.
+	// After an outage or a change of primary, old connections are useless.
 	db.SetConnMaxLifetime(30 * time.Minute)
 	return open(db, postgresDialect{}, "")
 }
@@ -42,7 +42,7 @@ func (postgresDialect) bind(q string) string {
 	}
 }
 
-// lockKey identifica el candado de Blobgate dentro de la base ("blob").
+// lockKey identifies Blobgate's lock inside the database ("blob").
 const lockKey = 0x626c6f62
 
 func (postgresDialect) lock(tx txn) error {

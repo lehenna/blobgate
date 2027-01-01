@@ -1,4 +1,4 @@
-// Package store guarda la configuración de Blobgate en SQLite o PostgreSQL.
+// Package store keeps Blobgate's configuration in SQLite or PostgreSQL.
 package store
 
 import (
@@ -15,7 +15,7 @@ type Store struct {
 	sql     *sql.DB
 	db      conn
 	dialect dialect
-	dir     string // solo con SQLite: donde van sus copias
+	dir     string // SQLite only: where its copies go
 }
 
 func open(db *sql.DB, d dialect, dir string) (*Store, error) {
@@ -77,13 +77,13 @@ func (s *Store) mapErr(err error) error {
 	return s.dialect.rule(err)
 }
 
-// exec ejecuta una escritura que debe afectar al menos a una fila.
+// exec runs a write that must affect at least one row.
 func (s *Store) exec(ctx context.Context, q string, args ...any) error {
 	res, err := s.db.ExecContext(ctx, q, args...)
 	return s.mapErr(affected(res, err))
 }
 
-// txExec es exec dentro de una transacción.
+// txExec is exec inside a transaction.
 func txExec(tx txn, q string, args ...any) error {
 	res, err := tx.Exec(q, args...)
 	return affected(res, err)
@@ -116,7 +116,7 @@ func query[T any](ctx context.Context, s *Store, scan func(*sql.Rows, *T) error,
 	return out, rows.Err()
 }
 
-// CheckKey confirma que la clave maestra es la misma con la que se creó la base.
+// CheckKey confirms that the master key is the one the database was created with.
 func (s *Store) CheckKey(ctx context.Context, encrypt func(string) []byte, decrypt func([]byte) (string, error)) error {
 	var v []byte
 	err := s.db.QueryRowContext(ctx, "SELECT value FROM meta WHERE key='key_check'").Scan(&v)

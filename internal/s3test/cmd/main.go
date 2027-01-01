@@ -1,4 +1,4 @@
-// S3 simulado en memoria para probar Blobgate en local (path-style, cualquier credencial).
+// In-memory simulated S3 to try Blobgate locally (path-style, any credentials).
 package main
 
 import (

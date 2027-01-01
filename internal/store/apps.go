@@ -43,7 +43,7 @@ func (s *Store) CreateApp(ctx context.Context, a domain.App) error {
 	})
 }
 
-// checkOverlap impide que dos apps compartan espacio en un bucket.
+// checkOverlap keeps two apps from sharing space in a bucket.
 func checkOverlap(tx txn, bucketID int64, prefix string) error {
 	rows, err := tx.Query("SELECT prefix FROM apps WHERE bucket_id=?", bucketID)
 	if err != nil {
@@ -66,7 +66,7 @@ func (s *Store) SetAppActive(ctx context.Context, slug string, active bool) erro
 	return s.exec(ctx, "UPDATE apps SET active=? WHERE slug=?", active, slug)
 }
 
-// DeleteApp quita el registro y los permisos; los archivos siguen en el bucket.
+// DeleteApp removes the record and the permissions; the files stay in the bucket.
 func (s *Store) DeleteApp(ctx context.Context, slug string) error {
 	return s.exec(ctx, "DELETE FROM apps WHERE slug=?", slug)
 }

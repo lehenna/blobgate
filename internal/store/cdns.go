@@ -74,7 +74,7 @@ func (s *Store) CreateCDN(ctx context.Context, c domain.CDN) error {
 	})
 }
 
-// UpdateCDN sustituye toda la configuración. El identificador no cambia: forma parte de las URL.
+// UpdateCDN replaces the whole configuration. The identifier does not change: it is part of the URLs.
 func (s *Store) UpdateCDN(ctx context.Context, slug string, c domain.CDN) error {
 	c.Slug = slug
 	if err := c.Normalize(); err != nil {

@@ -43,7 +43,7 @@ func setup(t *testing.T, c domain.CDN) *env {
 	t.Helper()
 	ctx := context.Background()
 	st := storetest.Open(t)
-	ciph, _ := auth.NewCipher("prueba")
+	ciph, _ := auth.NewCipher("test")
 	e := &env{t: t, st: st}
 	fake := s3test.New()
 	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -62,7 +62,7 @@ func setup(t *testing.T, c domain.CDN) *env {
 	srv := httptest.NewServer(h)
 	t.Cleanup(func() { srv.Close(); up.Close(); st.Close() })
 	e.url = srv.URL
-	e.put("public/img/logo.txt", "uno")
+	e.put("public/img/logo.txt", "one")
 	e.put("secret.txt", "no")
 	return e
 }
@@ -94,7 +94,7 @@ func (e *env) want(status int, path, host string, hdr ...string) (*http.Response
 	e.t.Helper()
 	res, body := e.get(path, host, hdr...)
 	if res.StatusCode != status {
-		e.t.Fatalf("%s%s: %d, se esperaba %d (%s)", host, path, res.StatusCode, status, body)
+		e.t.Fatalf("%s%s: %d, expected %d (%s)", host, path, res.StatusCode, status, body)
 	}
 	return res, body
 }
@@ -107,11 +107,11 @@ func TestRouting(t *testing.T) {
 	e := setup(t, web())
 	for _, x := range [][2]string{{"/web/assets/img/logo.txt", "other.test"}, {"/assets/img/logo.txt", "cdn.example.com:8080"}} {
 		res, body := e.want(200, x[0], x[1])
-		if body != "uno" || res.Header.Get("Cache-Control") != "public, max-age=3600" || res.Header.Get("Access-Control-Allow-Origin") != "*" {
+		if body != "one" || res.Header.Get("Cache-Control") != "public, max-age=3600" || res.Header.Get("Access-Control-Allow-Origin") != "*" {
 			t.Fatal(body, res.Header)
 		}
 	}
-	// Nada fuera de lo montado, ni listados, ni saltos de carpeta.
+	// Nothing outside what is mounted, no listings, no folder escapes.
 	e.want(404, "/web/secret.txt", "other.test")
 	e.want(404, "/web/assets/", "other.test")
 	e.want(404, "/web/assets/img", "other.test")
@@ -119,7 +119,7 @@ func TestRouting(t *testing.T) {
 	e.want(400, "/web/assets/..%2fsecret.txt", "other.test")
 	res, _ := e.want(404, "/web/assets/missing.txt", "other.test")
 	if res.Header.Get("Cache-Control") != "no-store" {
-		t.Fatal("un error no debe guardarse", res.Header)
+		t.Fatal("an error must not be cached", res.Header)
 	}
 	e.policy.off = true
 	e.want(404, "/web/assets/img/logo.txt", "other.test")
@@ -143,14 +143,14 @@ func TestRevalidation(t *testing.T) {
 		}
 	}
 	if e.heads != 1 {
-		t.Fatalf("se consultó S3 %d veces, se esperaba 1", e.heads)
+		t.Fatalf("S3 was asked %d times, expected 1", e.heads)
 	}
-	e.put("public/img/logo.txt", "otro") // el cambio se ve al momento
-	if _, body := e.want(200, path, "x", "If-None-Match", tag); body != "otro" {
+	e.put("public/img/logo.txt", "other") // the change shows at once
+	if _, body := e.want(200, path, "x", "If-None-Match", tag); body != "other" {
 		t.Fatal(body)
 	}
-	if _, body := e.want(200, path, "x", "Range", "bytes=0-1", "If-Range", tag); body != "otro" {
-		t.Fatal("un rango antiguo debe devolver el archivo entero", body)
+	if _, body := e.want(200, path, "x", "Range", "bytes=0-1", "If-Range", tag); body != "other" {
+		t.Fatal("a stale range must return the whole file", body)
 	}
 }
 
@@ -162,6 +162,6 @@ func TestRateLimit(t *testing.T) {
 	e.want(200, "/web/assets/img/logo.txt", "x")
 	res, _ := e.want(429, "/web/assets/img/logo.txt", "x")
 	if res.Header.Get("Retry-After") == "" {
-		t.Fatal("falta Retry-After")
+		t.Fatal("missing Retry-After")
 	}
 }

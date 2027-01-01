@@ -1,4 +1,4 @@
-// Package s3test es un S3 simulado en memoria para pruebas y desarrollo.
+// Package s3test is an in-memory simulated S3 for tests and development.
 package s3test
 
 import (
@@ -23,14 +23,14 @@ type object struct {
 
 type Server struct {
 	mu      sync.Mutex
-	objects map[string]object // clave: bucket/clave
+	objects map[string]object // key: bucket/key
 	uploads map[string]map[int]object
 	cts     map[string]string
 	next    int
 	Aborted int
-	// Discard guarda solo tamaños, para medir memoria con archivos grandes.
+	// Discard keeps only sizes, to measure memory with large files.
 	Discard bool
-	// AccessKey, si no está vacía, es la única aceptada.
+	// AccessKey, when not empty, is the only one accepted.
 	AccessKey string
 }
 
@@ -38,7 +38,7 @@ func New() *Server {
 	return &Server{objects: map[string]object{}, uploads: map[string]map[int]object{}, cts: map[string]string{}}
 }
 
-// Keys devuelve las claves guardadas como "bucket/clave", ordenadas.
+// Keys returns the stored keys as "bucket/key", sorted.
 func (s *Server) Keys() []string {
 	s.mu.Lock()
 	defer s.mu.Unlock()

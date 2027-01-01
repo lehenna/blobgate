@@ -13,7 +13,7 @@ import (
 	sqlite3 "modernc.org/sqlite/lib"
 )
 
-// Open abre la base SQLite del directorio de datos, la opción por defecto.
+// Open opens the SQLite database of the data directory, the default option.
 func Open(dir string) (*Store, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
@@ -31,7 +31,7 @@ type sqliteDialect struct{}
 
 func (sqliteDialect) bind(q string) string { return q }
 
-// _txlock=immediate ya pone en fila a quienes escriben.
+// _txlock=immediate already queues whoever writes.
 func (sqliteDialect) lock(txn) error { return nil }
 
 func (sqliteDialect) version(tx txn) (int, error) {
@@ -45,10 +45,10 @@ func (sqliteDialect) setVersion(tx txn, v int) error {
 	return err
 }
 
-// SQLite sigue sola desde el mayor id.
+// SQLite continues on its own from the highest id.
 func (sqliteDialect) resync(txn, string) error { return nil }
 
-// Con _txlock=immediate, nadie escribe mientras se lee.
+// With _txlock=immediate, nobody writes while reading.
 func (sqliteDialect) snapshot() *sql.TxOptions { return nil }
 
 func (sqliteDialect) migrations() []string { return sqliteMigrations }

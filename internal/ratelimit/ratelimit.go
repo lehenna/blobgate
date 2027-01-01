@@ -1,4 +1,4 @@
-// Package ratelimit limita peticiones por clave con un cubo de fichas.
+// Package ratelimit limits requests per key with a token bucket.
 package ratelimit
 
 import (
@@ -21,8 +21,8 @@ type Limiter struct {
 
 func New() *Limiter { return &Limiter{m: map[string]bucket{}, now: time.Now} }
 
-// Allow gasta una ficha de key: se reponen perMinute por minuto hasta un máximo
-// de burst. Si no quedan, indica cuánto esperar.
+// Allow spends a token of key: perMinute are refilled per minute up to a
+// maximum of burst. When none are left, it says how long to wait.
 func (l *Limiter) Allow(key string, perMinute, burst int) (time.Duration, bool) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -30,7 +30,7 @@ func (l *Limiter) Allow(key string, perMinute, burst int) (time.Duration, bool) 
 	b, ok := l.m[key]
 	if !ok {
 		b = bucket{tokens: float64(burst), last: now}
-		if len(l.m) >= maxKeys { // tope de memoria ante muchísimas IP distintas
+		if len(l.m) >= maxKeys { // memory cap against a huge number of different IPs
 			clear(l.m)
 		}
 	}

@@ -13,12 +13,12 @@ type Bucket struct {
 	Bucket    string
 	PathStyle bool
 	AccessKey string
-	Secret    []byte // cifrado
-	Version   int64  // cambia al rotar credenciales
+	Secret    []byte // encrypted
+	Version   int64  // changes when credentials are rotated
 	Apps      int
 }
 
-// Normalize limpia los datos de un bucket nuevo y los valida.
+// Normalize cleans up the data of a new bucket and validates it.
 func (b *Bucket) Normalize() error {
 	for _, f := range []*string{&b.Name, &b.Region, &b.Bucket, &b.AccessKey} {
 		*f = strings.TrimSpace(*f)

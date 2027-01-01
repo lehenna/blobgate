@@ -9,8 +9,8 @@ import (
 	"time"
 )
 
-// Backup guarda una copia diaria coherente y conserva las `keep` más recientes.
-// Solo con SQLite: las copias de PostgreSQL las hace quien lo administra.
+// Backup keeps a consistent daily copy and retains the `keep` most recent ones.
+// SQLite only: PostgreSQL copies are made by whoever administers it.
 func (s *Store) Backup(ctx context.Context, now time.Time, keep int) error {
 	if s.dir == "" {
 		return nil

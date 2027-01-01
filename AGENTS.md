@@ -56,7 +56,9 @@ Every change is designed to be fast, not fixed later.
 
 ### Language
 
-Identifiers, documentation and interface texts are in English. Code comments are in Spanish and explain why, not what.
+Everything is written in English: identifiers, comments, documentation, the installer, logs, errors and interface
+texts. Other languages exist only as i18n translations of the English text (Sillar's `translate` and `addMessages`),
+never written into the code or screens. Comments explain why, not what.
 
 ## Theme
 
