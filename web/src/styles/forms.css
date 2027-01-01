@@ -1,0 +1,32 @@
+/* Forms, settings and permissions. */
+@layer components {
+  .form-stack { display: grid; gap: 1.25rem; }
+  .form-stack__start { justify-self: start; }
+  .form-stack__center { justify-self: center; }
+  .form-stack__end { justify-self: end; }
+  /* Help that belongs to the field above it. */
+  .form-stack__attached { margin-top: -0.5rem; }
+  .form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+  .fields-pair { display: grid; gap: 1.25rem; }
+  .search { max-width: 24rem; margin-bottom: 1.25rem; }
+
+  .setting { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem; }
+  .setting__info { flex: 1 1 15rem; min-width: 0; }
+  .setting__title { font-size: var(--text-sm); line-height: var(--text-sm-lh); font-weight: 700; }
+
+  .perm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; padding: 1rem 1.25rem; }
+  .perm-row__title { flex: 1 1 12rem; min-width: 0; }
+  .perm-row__switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1.5rem; }
+  .switch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+
+  .mounts { display: grid; gap: 0.75rem; }
+  .mounts__legend { margin-bottom: 0.375rem; font-size: var(--text-sm); line-height: var(--text-sm-lh); font-weight: 600; }
+  .mounts__row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; align-items: center; gap: 0.5rem; }
+  .mounts__add { justify-self: start; }
+
+  @media (width >= 40rem) {
+    .fields-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fields-pair--weighted { grid-template-columns: 1fr 2fr; }
+    .perm-row__switches { display: flex; }
+  }
+}

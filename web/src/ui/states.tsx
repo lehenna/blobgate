@@ -8,17 +8,17 @@ import { GateArt } from './identity';
 
 export function Empty({ icon, title, children }: { icon?: ReactNode; title: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-ink-400 px-6 py-14 text-center dark:border-ink-700">
-      {icon ? <span className="text-brand-dark dark:text-brand-soft [&>svg]:size-8">{icon}</span> : <GateArt />}
-      <p className="mt-3 font-bold">{title}</p>
-      {children && <div className="muted mt-1 flex max-w-md flex-col items-center gap-4 text-sm">{children}</div>}
+    <div className="empty">
+      {icon ? <span className="empty__icon">{icon}</span> : <GateArt />}
+      <p className="empty__title">{title}</p>
+      {children && <div className="hint empty__body">{children}</div>}
     </div>
   );
 }
 
 export function Loading() {
   return (
-    <div className="flex justify-center py-16">
+    <div className="loading">
       <Spinner />
     </div>
   );

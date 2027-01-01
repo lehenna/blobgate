@@ -37,7 +37,7 @@ export function ModalForm({ onSubmit, onClose, busy, error, action, children }: 
 }) {
   return (
     <Form
-      className="grid gap-5"
+      className="form-stack"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit(new FormData(e.currentTarget as HTMLFormElement));
@@ -45,7 +45,7 @@ export function ModalForm({ onSubmit, onClose, busy, error, action, children }: 
     >
       {children}
       <FormError error={error} />
-      <div className="flex justify-end gap-2">
+      <div className="form-actions">
         <Button variant="ghost" onClick={onClose}>
           {t('Cancel')}
         </Button>

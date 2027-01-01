@@ -1,0 +1,57 @@
+/* Lists and cards of each screen: apps, buckets, CDNs, users, tokens and settings. */
+@layer components {
+  .sections { display: grid; gap: 1.5rem; }
+  .sections--narrow { gap: 1.25rem; max-width: 48rem; }
+
+  .card-grid { display: grid; gap: 1rem; }
+  @media (width >= 40rem) {
+    .card-grid--three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (width >= 64rem) {
+    .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  .app-card { display: flex; flex-direction: column; height: 100%; padding: 1.25rem; }
+  .app-card__top { display: flex; align-items: center; gap: 1rem; }
+  .app-card__title { flex: 1; min-width: 0; }
+  .app-card__name { font-size: var(--text-xl); line-height: 1.25; font-weight: 700; overflow-wrap: break-word; }
+  .app-card__slug { margin-top: 0.25rem; }
+  .app-card__arrow { flex-shrink: 0; transition: translate 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
+  @media (hover: hover) {
+    .app-card:hover .app-card__arrow { translate: 0.25rem; }
+  }
+  .app-card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; min-width: 0; margin-top: auto; padding-top: 1.25rem; }
+  .app-card__foot > .truncate { min-width: 0; }
+
+  /* A bucket or a CDN. */
+  .entity-card { display: flex; flex-direction: column; padding: 1.25rem; }
+  .entity-card--spaced { gap: 1rem; }
+  .entity-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+  .entity-card__name { font-size: var(--text-lg); line-height: var(--text-lg-lh); font-weight: 800; overflow-wrap: break-word; }
+  .entity-card__badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.375rem; }
+  .entity-card__foot { display: flex; align-items: center; gap: 0.5rem; margin-top: auto; }
+  .entity-card__last { margin-left: auto; }
+  .facts { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1rem; margin: 0.75rem 0 1.25rem; font-size: var(--text-sm); line-height: var(--text-sm-lh); }
+  .facts dt { color: var(--sl-color-muted); }
+  .facts dd { font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.25rem; word-break: break-all; }
+  .mount-list { display: grid; gap: 0.25rem; font-size: var(--text-sm); line-height: var(--text-sm-lh); }
+
+  /* A token in its list, and the name of a person or app beside its permissions. */
+  .row { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 1.25rem; }
+  .row__main { flex: 1; min-width: 0; }
+  .row__title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: var(--text-sm); line-height: var(--text-sm-lh); font-weight: 700; word-break: break-all; }
+  .row__title--whole { word-break: normal; }
+
+  .user-list { overflow: hidden; }
+  .user-list__link { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; }
+  @media (hover: hover) {
+    .user-list__link:hover { background: var(--row-hover); }
+  }
+  .user-list__avatar { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 9999px; background: var(--color-ink-100); color: var(--color-ink-500); }
+  :root[data-theme='dark'] .user-list__avatar { background: var(--color-ink-800); color: var(--color-ink-300); }
+  .user-list__name { flex: 1; min-width: 0; font-weight: 700; }
+
+  .update { display: grid; gap: 0.5rem; font-size: var(--text-sm); line-height: var(--text-sm-lh); }
+  .api-help__intro { max-width: 42rem; }
+}

@@ -11,16 +11,16 @@ export function ApiHelp({ app }: { app: App }) {
     [t('Delete'), `curl ${auth} -X DELETE \\\n  "${base}/photos/photo.png"`],
   ];
   return (
-    <div className="grid gap-6">
-      <p className="muted max-w-2xl text-sm">
+    <div className="sections">
+      <p className="hint api-help__intro">
         {fill(t('{variable} is the address of the API in your network, for example {address}. The token needs permissions on this app.'), {
-          variable: <code className="font-mono">BLOBGATE_API</code>,
-          address: <code className="font-mono">http://blobgate:2563</code>,
+          variable: <code>BLOBGATE_API</code>,
+          address: <code>http://blobgate:2563</code>,
         })}
       </p>
       {examples.map(([title, code]) => (
         <section key={title}>
-          <h2 className="mb-2 text-sm font-bold">{title}</h2>
+          <h2 className="subheading">{title}</h2>
           <CodeBox text={code} label={t('Copy example: {title}', { title })} />
         </section>
       ))}

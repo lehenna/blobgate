@@ -18,11 +18,11 @@ export function UserPage({ me }: { me: User }) {
       {({ user, grants, tokens }) => (
         <>
           <BackLink to="/users">{t('Users')}</BackLink>
-          <div className="mt-2 mb-6 flex flex-wrap items-center gap-3">
-            <h1 className="arcade text-3xl font-extrabold tracking-tight break-all">{user.username}</h1>
+          <div className="heading heading--roomy">
+            <h1 className="arcade title title--small title--long">{user.username}</h1>
             <UserBadges user={user} />
           </div>
-          <div className="grid gap-6">
+          <div className="sections">
             <Permissions user={user} grants={grants} url={url} queryKey={queryKey} />
             <Tokens base={`${url}/tokens`} tokens={tokens} queryKey={queryKey} />
             <AccountSettings user={user} self={user.id === me.id} queryKey={queryKey} />
@@ -46,7 +46,7 @@ function Permissions({ user, grants, url, queryKey }: { user: User; grants: User
   const note = permissionsNote(user, grants.length);
   return (
     <Section title={t('Permissions by app')} text={user.admin ? undefined : t('Changes are saved immediately. “Manage” lets them give access to other users.')}>
-      {note && <p className="muted px-5 py-6 text-sm">{note}</p>}
+      {note && <p className="card__note">{note}</p>}
       {!note && (
         <List>
           {grants.map((g) => (
@@ -55,8 +55,8 @@ function Permissions({ user, grants, url, queryKey }: { user: User; grants: User
               perm={g.perm}
               onChange={(change) => save(g.slug, g.perm, change)}
               title={
-                <span className="flex flex-wrap items-center gap-2 text-sm font-bold">
-                  <Link to={`/apps/${g.slug}`} className="hover:underline">{g.name}</Link>
+                <span className="row__title row__title--whole">
+                  <Link to={`/apps/${g.slug}`} className="link-quiet">{g.name}</Link>
                   {!g.active && <Badge tone="red">{t('inactive')}</Badge>}
                 </span>
               }

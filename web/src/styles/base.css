@@ -1,0 +1,36 @@
+/* Element defaults: a small reset below Sillar and the page basics. Shared by the panel and the website. */
+@layer reset, base, sillarui, components;
+
+@layer reset {
+  *, ::after, ::before, ::backdrop, ::file-selector-button { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+  html { line-height: 1.5; -webkit-text-size-adjust: 100%; tab-size: 4; font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+  a { color: inherit; text-decoration: inherit; }
+  b, strong { font-weight: bolder; }
+  code, kbd, samp, pre { font-family: var(--font-mono); font-size: 1em; }
+  small { font-size: 80%; }
+  table { text-indent: 0; border-color: inherit; border-collapse: collapse; }
+  summary { display: list-item; }
+  ol, ul, menu { list-style: none; }
+  img, svg, video, canvas, audio, iframe, embed, object { display: block; vertical-align: middle; }
+  img, video { max-width: 100%; height: auto; }
+  button, input, select, textarea, ::file-selector-button { font: inherit; letter-spacing: inherit; color: inherit; border-radius: 0; background-color: transparent; opacity: 1; }
+  button, input:where([type='button'], [type='reset'], [type='submit']) { appearance: button; }
+  ::placeholder { opacity: 1; color: color-mix(in oklab, currentcolor 50%, transparent); }
+  textarea { resize: vertical; }
+  ::-webkit-search-decoration { -webkit-appearance: none; }
+  [hidden]:where(:not([hidden='until-found'])) { display: none !important; }
+}
+
+@layer base {
+  html { scrollbar-width: thin; }
+  body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  h1, h2 { font-family: var(--font-display); }
+  button:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+  dialog::backdrop { background: rgb(4 16 14 / 0.6); backdrop-filter: blur(3px); }
+}
+
+@layer components {
+  .brand { display: flex; align-items: center; gap: 0.625rem; font-family: var(--font-display); font-size: var(--text-xl); line-height: var(--text-xl-lh); font-weight: 800; }
+}

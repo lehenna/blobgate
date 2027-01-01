@@ -5,16 +5,16 @@ import { t } from '../../ui';
 export function Breadcrumbs({ folder, onOpen }: { folder: string; onOpen: (path: string) => void }) {
   const segments = folder.split('/').filter(Boolean);
   return (
-    <nav aria-label={t('Current folder')} className="flex min-w-0 flex-wrap items-center gap-1 text-sm font-semibold">
+    <nav aria-label={t('Current folder')} className="breadcrumbs">
       {['', ...segments].map((name, i) => {
         const last = i === segments.length;
         return (
-          <span key={i} className="flex items-center gap-1">
-            {i > 0 && <ChevronRight className="size-4 text-ink-400" aria-hidden />}
+          <span key={i} className="breadcrumbs__step">
+            {i > 0 && <ChevronRight className="icon icon--faint" aria-hidden />}
             <button
               type="button"
               aria-current={last ? 'page' : undefined}
-              className={`rounded-md px-1.5 py-1 break-all ${last ? '' : 'muted hover:text-ink-900 dark:hover:text-white'}`}
+              className="breadcrumbs__button"
               onClick={() => onOpen(segments.slice(0, i).map((s) => `${s}/`).join(''))}
             >
               {name || t('Home')}

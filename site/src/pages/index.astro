@@ -1,5 +1,5 @@
 ---
-import { Arches, CodeBox, CodeTabs, FeatureCard, Footer, Grid, Kicker, Navbar, Section, ThemeToggle, Timeline } from '@sillarui/astro';
+import { Arches, CodeBox, CodeTabs, FeatureCard, Footer, Grid, Icon, Kicker, Navbar, PopoverContent, PopoverRoot, PopoverTrigger, PreferencesPanel, Section, ThemeToggle, Timeline } from '@sillarui/astro';
 import cdn from '../assets/cdn.png';
 import files from '../assets/files.png';
 import users from '../assets/users.png';
@@ -20,29 +20,37 @@ const nav = [
 ---
 
 <Layout title="Blobgate: a gate between your apps and your S3 storage" description="Self-hosted S3 gateway with a token per app, a web panel, a REST API and a public CDN for the folders you choose.">
-  <Arches class="opacity-70" />
+  <Arches class="site-arches" />
   <Navbar items={nav}>
-    <a slot="brand" href={base} class="flex items-center gap-2.5 font-display text-xl font-extrabold">
+    <a slot="brand" href={base} class="brand">
       <img src={`${base}favicon.svg`} alt="" width="28" height="28" /> Blobgate
     </a>
+    <PopoverRoot slot="actions" placement="bottom">
+      <PopoverTrigger target="preferences-menu" variant="ghost" aria-label="Appearance and sound">
+        <Icon name="volume" />
+      </PopoverTrigger>
+      <PopoverContent id="preferences-menu">
+        <PreferencesPanel />
+      </PopoverContent>
+    </PopoverRoot>
     <ThemeToggle slot="actions" />
   </Navbar>
 
   <main id="main">
-    <header class="wrap flex flex-col items-center gap-6 pt-16 pb-12 text-center sm:pt-24">
+    <header class="wrap hero">
       <Kicker>Self-hosted · Open source · MIT</Kicker>
-      <h1 class="max-w-3xl text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">A gate between your apps and your <span class="text-brand dark:text-brand-soft">S3 storage</span></h1>
-      <p class="lead max-w-2xl">Each app stores its files with its own token, can only reach its own space, and never sees the bucket credentials.</p>
-      <div class="flex flex-wrap justify-center gap-3">
-        <a class="cta cta-primary" href={demo} data-hover="shine">Try the demo</a>
-        <a class="cta cta-ghost" href="#install">Install it</a>
+      <h1 class="hero__title">A gate between your apps and your <span class="hero__accent">S3 storage</span></h1>
+      <p class="lead hero__lead">Each app stores its files with its own token, can only reach its own space, and never sees the bucket credentials.</p>
+      <div class="hero__actions">
+        <a class="cta cta--primary" href={demo} data-hover="shine">Try the demo</a>
+        <a class="cta cta--ghost" href="#install">Install it</a>
       </div>
-      <p class="text-sm text-ink-600 dark:text-ink-400">The demo runs entirely in your browser: simulated storage, nothing is sent anywhere.</p>
+      <p class="hero__note">The demo runs entirely in your browser: simulated storage, nothing is sent anywhere.</p>
     </header>
 
     <Fragment set:html={gate} />
 
-    <div class="wrap mt-8"><Shot image={files} alt="Files of an app in the Blobgate panel" url="blobgate.example.com" eager /></div>
+    <div class="wrap hero-shot"><Shot image={files} alt="Files of an app in the Blobgate panel" url="blobgate.example.com" eager /></div>
 
     <div class="wrap">
       <Section id="features" eyebrow="01 / Features" title="Everything between your app and the bucket">
@@ -53,7 +61,7 @@ const nav = [
 
       <Section id="how" eyebrow="02 / How it works" title="Three steps and your app is uploading">
         <Timeline items={steps.map((s, i) => ({ value: `Step ${i + 1}`, label: s.title, text: s.text }))} />
-        <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        <div class="shots">
           <Shot image={users} alt="Users of the Blobgate panel" url="blobgate.example.com/users" />
           <Shot image={cdn} alt="A public CDN configured in the Blobgate panel, in dark mode" url="blobgate.example.com/cdns" />
         </div>
@@ -64,11 +72,11 @@ const nav = [
       </Section>
 
       <Section id="install" eyebrow="04 / Install" title="One command on your server">
-        <p class="lead mb-4">All you need is Docker. The installer asks how you want to reach the panel and does the rest.</p>
+        <p class="lead install__lead">All you need is Docker. The installer asks how you want to reach the panel and does the rest.</p>
         <CodeBox text={install} />
-        <p class="mt-6 flex flex-wrap gap-3">
-          <a class="cta cta-ghost" href={`${repo}/blob/main/docs/installation.md`}>Read the guide</a>
-          <a class="cta cta-primary" href={demo} data-hover="shine">Try the demo first</a>
+        <p class="install__actions">
+          <a class="cta cta--ghost" href={`${repo}/blob/main/docs/installation.md`}>Read the guide</a>
+          <a class="cta cta--primary" href={demo} data-hover="shine">Try the demo first</a>
         </p>
       </Section>
     </div>

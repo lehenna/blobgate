@@ -10,33 +10,33 @@ import { cacheModes } from './cacheModes';
 export function CdnCard({ cdn: c, onEdit }: { cdn: Cdn; onEdit: () => void }) {
   const remove = useAction({ run: () => api.delete(`/cdns/${enc(c.slug)}`), refresh: [keys.cdns], success: t('CDN deleted') });
   return (
-    <li className="card flex flex-col gap-4 p-5">
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="text-lg font-extrabold break-words">{c.name}</h2>
-        <div className="flex flex-wrap justify-end gap-1.5">
+    <li className="card entity-card entity-card--spaced">
+      <div className="entity-card__head">
+        <h2 className="entity-card__name">{c.name}</h2>
+        <div className="entity-card__badges">
           <Badge>{t(cacheModes[c.cache].label).toLowerCase()}</Badge>
           {c.rateLimit > 0 && <Badge>{c.rateLimit}/min</Badge>}
         </div>
       </div>
-      <ul className="grid gap-1 text-sm">
+      <ul className="mount-list">
         {c.mounts.map((m) => (
-          <li key={m.path} className="font-mono text-xs break-all">
+          <li key={m.path} className="path">
             /{m.path} <span className="muted">→ {m.app}/{m.folder}</span>
           </li>
         ))}
       </ul>
-      <p className="muted text-xs">{c.domain ? t('Point your proxy for {domain} to port 2564, keeping the Host header.', { domain: c.domain }) : t('Point your proxy to this address:')}</p>
+      <p className="caption">{c.domain ? t('Point your proxy for {domain} to port 2564, keeping the Host header.', { domain: c.domain }) : t('Point your proxy to this address:')}</p>
       <CodeBox text={c.domain ? `http://blobgate:2564   (Host: ${c.domain})` : `http://blobgate:2564/${c.slug}/`} label={t('Copy address of {name}', { name: c.name })} />
-      <div className="mt-auto flex items-center gap-2">
-        <Button small variant="outline" onClick={onEdit}><Pencil className="size-4" /> {t('Edit')}</Button>
-        <span className="muted text-xs">{count(c.mounts.length, 'folder')}</span>
+      <div className="entity-card__foot">
+        <Button small variant="outline" onClick={onEdit}><Pencil className="icon" /> {t('Edit')}</Button>
+        <span className="caption">{count(c.mounts.length, 'folder')}</span>
         <ConfirmIconButton
           label={t('Delete {name}', { name: c.name })}
-          className="ml-auto"
+          className="entity-card__last"
           question={{ title: t('Delete CDN'), text: t('“{name}” will stop serving. The files stay in the bucket.', { name: c.name }), action: t('Delete CDN') }}
           onConfirm={() => remove.mutate()}
         >
-          <Trash2 className="size-4" />
+          <Trash2 className="icon" />
         </ConfirmIconButton>
       </div>
     </li>

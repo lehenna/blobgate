@@ -6,6 +6,7 @@ export * from './form';
 export * from './library';
 export * from './layout';
 export * from './modal';
+export * from './preferences';
 export * from './states';
 export * from './i18n';
 export * from './language';

@@ -20,5 +20,5 @@ export const Cards = choice(ChoiceCards);
 export const Segments = choice(Segmented);
 
 export function SearchInput({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
-  return <SillarSearchInput className="sr-label mb-5 max-w-sm" label={label} placeholder={label} value={value} onChange={(e) => onChange((e.target as HTMLInputElement).value)} />;
+  return <SillarSearchInput className="sr-label search" label={label} placeholder={label} value={value} onChange={(e) => onChange((e.target as HTMLInputElement).value)} />;
 }

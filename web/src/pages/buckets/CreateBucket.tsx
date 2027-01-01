@@ -25,11 +25,11 @@ export function CreateBucket({ onClose }: { onClose: () => void }) {
         <Segments label={t('Provider')} value={ovh ? 'ovh' : 'other'} options={[{ value: 'ovh', label: 'OVHcloud' }, { value: 'other', label: t('Other S3') }]} onChange={(provider) => setOvh(provider === 'ovh')} />
         <Field label={t('Name')} name="name" placeholder={t('Main OVH')} required maxLength={100} autoFocus />
         {!ovh && <Field label="Endpoint" name="endpoint" type="url" placeholder="https://s3.example.com" required />}
-        <div className="grid gap-5 sm:grid-cols-[1fr_2fr]">
+        <div className="fields-pair fields-pair--weighted">
           <Field label={t('Region')} value={region} onChange={(e) => setRegion(e.target.value.trim().toLowerCase())} required pattern="[a-z0-9\-]+" />
           <Field label="Bucket" name="bucket" placeholder="my-bucket" required />
         </div>
-        {ovh && <p className="muted -mt-2 font-mono text-xs break-all">https://s3.{region || '…'}.io.cloud.ovh.net</p>}
+        {ovh && <p className="muted path form-stack__attached">https://s3.{region || '…'}.io.cloud.ovh.net</p>}
         <Field label={t('Access key')} name="accessKey" required autoComplete="off" />
         <SecretField />
         {!ovh && <Switch label={t('Path-style (MinIO and similar)')} name="pathStyle" />}

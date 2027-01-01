@@ -13,20 +13,20 @@ export function Tokens({ base, tokens, queryKey, management = false }: { base: s
   const revoke = useAction({ run: (id: number) => api.delete(`${base}/${id}`), refresh: [queryKey], success: t('Token revoked') });
   const create = (
     <Button small variant="outline" onClick={() => setCreating(true)}>
-      <KeyRound className="size-4" /> {t('Create token')}
+      <KeyRound className="icon" /> {t('Create token')}
     </Button>
   );
   return (
     <Section title={t('API tokens')} action={create}>
-      {tokens.length === 0 && <p className="muted px-5 py-6 text-sm">{t('No tokens. Create one so an application can use the API.')}</p>}
+      {tokens.length === 0 && <p className="card__note">{t('No tokens. Create one so an application can use the API.')}</p>}
       <List>
         {tokens.map((token) => (
-          <li key={token.id} className="flex items-center gap-4 px-5 py-3">
-            <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-2 text-sm font-bold break-all">
+          <li key={token.id} className="row">
+            <div className="row__main">
+              <p className="row__title">
                 {token.name} <ScopeBadge scope={token.scope} /> {token.expired && <Badge tone="red">{t('expired')}</Badge>}
               </p>
-              <p className="muted text-xs">
+              <p className="caption">
                 {token.lastUsed ? t('Last used: {date}', { date: formatDate(token.lastUsed) }) : t('Never used')} · {token.expiresAt ? t('Expires: {date}', { date: formatDate(token.expiresAt) }) : t('Does not expire')}
               </p>
             </div>
@@ -35,7 +35,7 @@ export function Tokens({ base, tokens, queryKey, management = false }: { base: s
               question={{ title: t('Revoke token'), text: t('“{name}” will stop working immediately.', { name: token.name }), action: t('Revoke') }}
               onConfirm={() => revoke.mutate(token.id)}
             >
-              <Trash2 className="size-4" />
+              <Trash2 className="icon" />
             </ConfirmIconButton>
           </li>
         ))}
@@ -72,11 +72,11 @@ function CreateToken({ base, management, queryKey, onClose }: { base: string; ma
   if (create.data) {
     return (
       <Modal title={t('Copy the token now')} onClose={onClose}>
-        <div className="grid gap-5">
-          <p className="muted text-sm">{t('It will not be shown again. Save it in the settings of your application.')}</p>
-          <SuccessMark className="justify-self-center" label={t('Token created')} />
+        <div className="form-stack">
+          <p className="hint">{t('It will not be shown again. Save it in the settings of your application.')}</p>
+          <SuccessMark className="form-stack__center" label={t('Token created')} />
           <CodeBox text={create.data.token} label={t('Copy token')} />
-          <Button className="justify-self-end" onClick={onClose}>{t('I have saved it')}</Button>
+          <Button className="form-stack__end" onClick={onClose}>{t('I have saved it')}</Button>
         </div>
       </Modal>
     );
@@ -94,7 +94,7 @@ function CreateToken({ base, management, queryKey, onClose }: { base: string; ma
         {management && (
           <>
             <Segments label={t('Use')} name="scope" value="" options={uses.map((use) => ({ ...use, label: t(use.label) }))} />
-            <p className="muted text-xs">{t('Files is for your applications. The other two let another program, such as a server panel, see or change this Blobgate.')}</p>
+            <p className="caption">{t('Files is for your applications. The other two let another program, such as a server panel, see or change this Blobgate.')}</p>
           </>
         )}
         <Segments label={t('Expires after')} name="days" value="0" options={expiry} />

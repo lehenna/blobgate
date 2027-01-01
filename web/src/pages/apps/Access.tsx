@@ -17,12 +17,12 @@ export function Access({ app, admin }: { app: App; admin: boolean }) {
   const [adding, setAdding] = useState(false);
   const save = useSavePerm<AppAccess[]>(queryKey, (name) => `${url}/${enc(name)}`, (old, name, perm) =>
     old.map((x) => (x.user.username === name ? { ...x, perm } : x)));
-  const give = <Button small onClick={() => setAdding(true)}><UserPlus className="size-4" /> {t('Give access')}</Button>;
+  const give = <Button small onClick={() => setAdding(true)}><UserPlus className="icon" /> {t('Give access')}</Button>;
   return (
     <Query query={list}>
       {(entries) => (
         <Section title={t('Who has access')} text={t('Changes are saved immediately. Admins always have access.')} action={give}>
-          {entries.length === 0 && <p className="muted px-5 py-8 text-center text-sm">{t('Nobody else has access yet.')}</p>}
+          {entries.length === 0 && <p className="card__note card__note--center">{t('Nobody else has access yet.')}</p>}
           <List>
             {entries.map(({ user, perm }) => (
               <PermRow
@@ -31,8 +31,8 @@ export function Access({ app, admin }: { app: App; admin: boolean }) {
                 lockManage={!admin}
                 onChange={(change) => save(user.username, perm, change)}
                 title={
-                  <span className="flex flex-wrap items-center gap-2 text-sm font-bold break-all">
-                    {admin ? <Link to={`/users/${user.id}`} className="hover:underline">{user.username}</Link> : user.username}
+                  <span className="row__title">
+                    {admin ? <Link to={`/users/${user.id}`} className="link-quiet">{user.username}</Link> : user.username}
                     <UserBadges user={user} />
                   </span>
                 }
@@ -74,7 +74,7 @@ function GiveAccess({ app, admin, current, onClose }: { app: App; admin: boolean
           autoFocus
           hint={admin ? undefined : t('Enter the exact name. The user must already exist.')}
         />
-        <div className="grid grid-cols-2 gap-4">
+        <div className="switch-grid">
           {permLabels.filter(([k]) => admin || k !== 'manage').map(([k, label]) => (
             <Switch key={k} label={t(label)} checked={perm[k]} onChange={(e) => setPerm({ ...perm, [k]: e.target.checked })} />
           ))}

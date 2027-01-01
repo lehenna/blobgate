@@ -24,9 +24,9 @@ export function CreateApp({ onClose }: { onClose: () => void }) {
       <Query query={buckets}>
         {(all) =>
           all.length === 0 ? (
-            <div className="grid gap-5">
-              <p className="muted text-sm">{t('First you need to register the bucket where the files will be stored.')}</p>
-              <Button className="justify-self-end" onClick={() => navigate('/buckets')}>{t('Go to buckets')}</Button>
+            <div className="form-stack">
+              <p className="hint">{t('First you need to register the bucket where the files will be stored.')}</p>
+              <Button className="form-stack__end" onClick={() => navigate('/buckets')}>{t('Go to buckets')}</Button>
             </div>
           ) : (
         <ModalForm onSubmit={create.mutate} onClose={onClose} busy={create.isPending} error={create.error} action={t('Create app')}>

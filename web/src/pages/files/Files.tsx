@@ -77,14 +77,14 @@ export function Files({ app }: { app: App }) {
   };
 
   return (
-    <div className="relative" {...drop.handlers}>
-      <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-3">
+    <div className="files" {...drop.handlers}>
+      <div className="toolbar">
         {selected.size > 0 ? (
           <>
-            <p className="text-sm font-bold">{t('{n} selected', { n: selected.size })}</p>
-            <div className="flex gap-2">
+            <p className="toolbar__count">{t('{n} selected', { n: selected.size })}</p>
+            <div className="actions">
               <Button variant="ghost" small onClick={() => setSelected(new Set())}>{t('Clear selection')}</Button>
-              <Button variant="danger" small busy={remove.isPending} onClick={() => askRemove([...selected])}><Trash2 className="size-4" /> {t('Delete')}</Button>
+              <Button variant="danger" small busy={remove.isPending} onClick={() => askRemove([...selected])}><Trash2 className="icon" /> {t('Delete')}</Button>
             </div>
           </>
         ) : (
@@ -97,15 +97,15 @@ export function Files({ app }: { app: App }) {
 
       {content()}
       {list.hasNextPage && (
-        <div className="mt-5 text-center">
+        <div className="load-more">
           <Button variant="outline" busy={list.isFetchingNextPage} onClick={() => list.fetchNextPage()}>{t('Load more')}</Button>
         </div>
       )}
 
       {drop.dragging && (
-        <div className="pointer-events-none absolute -inset-3 z-10 flex min-h-48 flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-brand bg-paper/90 dark:bg-night/90">
-          <CloudUpload className="size-10 text-brand" aria-hidden />
-          <p className="font-extrabold">{t('Drop to upload to {name}', { name: baseName(folder) || app.name })}</p>
+        <div className="drop-overlay">
+          <CloudUpload className="icon--large" aria-hidden />
+          <p className="drop-overlay__text">{t('Drop to upload to {name}', { name: baseName(folder) || app.name })}</p>
         </div>
       )}
       {preview && <Preview app={app} file={preview} onClose={() => setPreview(undefined)} />}

@@ -20,9 +20,9 @@ export function PermRow({ title, perm, onChange, lockManage }: {
   lockManage?: boolean;
 }) {
   return (
-    <li className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4">
-      <div className="min-w-0 flex-1 basis-48">{title}</div>
-      <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:flex">
+    <li className="perm-row">
+      <div className="perm-row__title">{title}</div>
+      <div className="perm-row__switches">
         {permLabels.map(([key, label]) => (
           <Switch key={key} label={t(label)} checked={perm[key]} disabled={key === 'manage' && lockManage} onChange={(e) => onChange({ [key]: e.target.checked })} />
         ))}

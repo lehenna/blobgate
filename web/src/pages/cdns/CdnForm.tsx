@@ -47,7 +47,7 @@ export function CdnForm({ cdn, onClose }: { cdn?: Cdn; onClose: () => void }) {
             {value.cache === 'ttl' && <NumberStepper label={t('Cache time')} unit={t('seconds')} step={60} min={1} value={value.maxAge} onChange={(e) => set({ maxAge: numberOf(e) })} />}
             <Switch label={t('Limit requests from each visitor')} checked={value.rateLimit > 0} onChange={(e) => set({ rateLimit: (e.target as HTMLInputElement).checked ? 600 : 0, burst: 0 })} />
             {value.rateLimit > 0 && (
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="fields-pair">
                 <NumberStepper label={t('Requests')} unit={t('per minute')} step={60} min={1} value={value.rateLimit} onChange={(e) => set({ rateLimit: numberOf(e) })} />
                 <NumberStepper label={t('Burst')} step={10} min={0} value={value.burst} hint={t('0 = same as the limit')} onChange={(e) => set({ burst: numberOf(e) })} />
               </div>

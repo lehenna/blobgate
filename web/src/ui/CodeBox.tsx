@@ -5,9 +5,9 @@ import { IconButton } from './Button';
 export function CodeBox({ text, label }: { text: string; label: string }) {
   return (
     <div className="code-box">
-      <pre className="min-w-0 flex-1 overflow-x-auto py-2 font-mono text-xs leading-relaxed">{text}</pre>
+      <pre className="code-box__text">{text}</pre>
       <IconButton label={label} onClick={() => copy(text)}>
-        <Copy className="size-4" />
+        <Copy className="icon" />
       </IconButton>
     </div>
   );

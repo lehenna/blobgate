@@ -15,7 +15,7 @@ export function UsersPage() {
   return (
     <>
       <PageHeader title={t('Users')} text={t('People who sign in to the panel and applications that use the API.')}>
-        <Button onClick={() => setCreating(true)}><UserPlus className="size-4" /> {t('New user')}</Button>
+        <Button onClick={() => setCreating(true)}><UserPlus className="icon" /> {t('New user')}</Button>
       </PageHeader>
       <Query query={users}>
         {() => (
@@ -23,16 +23,16 @@ export function UsersPage() {
             <SearchInput label={t('Search users')} value={search} onChange={setSearch} />
             {shown.length === 0 && <p className="muted">{t('No user matches “{search}”.', { search })}</p>}
             {shown.length > 0 && (
-            <ul className="card divide-y divide-ink-200 overflow-hidden dark:divide-ink-800">
+            <ul className="card divided user-list">
               {shown.map((u) => (
                 <li key={u.id}>
-                  <Link to={`/users/${u.id}`} className="flex items-center gap-4 px-5 py-4 hover:bg-ink-50 dark:hover:bg-ink-800/40">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-ink-100 text-ink-500 dark:bg-ink-800 dark:text-ink-300">
-                      {u.apiOnly ? <CodeXml className="size-5" /> : <UserIcon className="size-5" />}
+                  <Link to={`/users/${u.id}`} className="user-list__link">
+                    <span className="user-list__avatar">
+                      {u.apiOnly ? <CodeXml className="icon--medium" /> : <UserIcon className="icon--medium" />}
                     </span>
-                    <span className="min-w-0 flex-1 truncate font-bold">{u.username}</span>
+                    <span className="truncate user-list__name">{u.username}</span>
                     <UserBadges user={u} />
-                    <ChevronRight className="size-4 text-ink-400" aria-hidden />
+                    <ChevronRight className="icon icon--faint" aria-hidden />
                   </Link>
                 </li>
               ))}

@@ -12,14 +12,14 @@ export function AccountPage({ user }: { user: User }) {
   return (
     <>
       <PageHeader title={t('My account')} text={t('Your tokens have the same permissions as your user.')} />
-      <div className="grid gap-6">
+      <div className="sections">
         <Query query={tokens}>{(list) => <Tokens base="/account/tokens" tokens={list} queryKey={queryKey} management={user.admin} />}</Query>
         <PasswordForm />
         <Section title={t('Appearance and sound')} text={t('Saved in this browser.')}>
-          <div className="px-5 pt-5">
+          <div className="card__body card__body--open">
             <LanguageSwitch />
           </div>
-          <PreferencesPanel className="p-5" />
+          <PreferencesPanel className="card__body" />
         </Section>
       </div>
     </>
@@ -38,22 +38,22 @@ function PasswordForm() {
   });
   return (
     <Form
-      className="card grid gap-5 p-5"
+      className="card card__body form-stack"
       onSubmit={(e) => {
         e.preventDefault();
         password.mutate(e.currentTarget as HTMLFormElement);
       }}
     >
       <div>
-        <h2 className="font-extrabold">{t('Change password')}</h2>
-        <p className="muted text-sm">{t('Your other sessions will be closed.')}</p>
+        <h2 className="card__title">{t('Change password')}</h2>
+        <p className="hint">{t('Your other sessions will be closed.')}</p>
       </div>
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="fields-pair">
         <PasswordInput label={t('Current password')} name="current" autoComplete="current-password" required />
         <PasswordInput label={t('New password')} name="password" autoComplete="new-password" minLength={12} maxLength={72} required hint={t('At least 12 characters.')} />
       </div>
       <FormError error={password.error} />
-      <Button type="submit" className="justify-self-start" busy={password.isPending}>{t('Change password')}</Button>
+      <Button type="submit" className="form-stack__start" busy={password.isPending}>{t('Change password')}</Button>
     </Form>
   );
 }

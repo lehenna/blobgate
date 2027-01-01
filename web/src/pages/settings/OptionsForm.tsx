@@ -23,7 +23,7 @@ export function OptionsForm({ saved, custom }: { saved: Options; custom: boolean
         <SettingRow title={t('CDN')} text={t('Serve the folders published by your CDNs. Turned off, every address answers 404.')}>
           <Switch className="check-only" label={t('CDN')} checked={options.cdn} onChange={(e) => set({ cdn: e.target.checked })} />
         </SettingRow>
-        <div className="grid gap-5 border-t border-ink-200 p-5 dark:border-ink-800">
+        <div className="card__part form-stack">
           <NumberStepper label={t('Simultaneous uploads')} unit={t('files')} min={1} max={256} required value={options.maxUploads} onChange={(e) => set({ maxUploads: Number((e.target as HTMLInputElement).value) })} />
           <Field
             label={t('Trusted proxies')}
@@ -34,7 +34,7 @@ export function OptionsForm({ saved, custom }: { saved: Options; custom: boolean
           />
         </div>
         {(changed || custom) && (
-          <div className="flex flex-wrap justify-end gap-2 border-t border-ink-200 p-5 dark:border-ink-800" data-animate="rise">
+          <div className="card__part form-actions" data-animate="rise">
             {custom && (
               <ConfirmButton variant="ghost" busy={reset.isPending} question={{ title: t('Use installation values?'), text: t('What you changed here will be discarded.'), action: t('Restore') }} onConfirm={() => reset.mutate()}>
                 {t('Use installation values')}

@@ -41,7 +41,7 @@ func HashPassword(pw string) (string, error) {
 }
 
 // dummyHash evens out the response time when the user does not exist.
-var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("blobgate-usuario-inexistente"), bcryptCost)
+var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("blobgate-no-such-user"), bcryptCost)
 
 func CheckPassword(hash, pw string) bool {
 	hashSlots <- struct{}{}

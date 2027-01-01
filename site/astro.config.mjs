@@ -1,4 +1,3 @@
-import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
@@ -7,5 +6,4 @@ export default defineConfig({
   base: process.env.SITE_BASE ?? '/',
   // The logo is the panel's: there is no copy to maintain.
   publicDir: '../web/public',
-  vite: { plugins: [tailwindcss()] },
 });

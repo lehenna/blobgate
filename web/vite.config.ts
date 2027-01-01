@@ -1,5 +1,4 @@
 import { headScript } from '@sillarui/preferences';
-import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -33,7 +32,7 @@ const demoEntry = (): Plugin => ({
 export default defineConfig(({ mode }) => {
   const demo = mode === 'demo';
   return {
-    plugins: [demo && demoEntry(), themeScript(), react(), tailwindcss()],
+    plugins: [demo && demoEntry(), themeScript(), react()],
     // Relative paths: the demo works from any folder of the site.
     base: demo ? './' : '/',
     // The CSP only allows its own resources, without data: URIs.

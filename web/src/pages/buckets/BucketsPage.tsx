@@ -8,7 +8,7 @@ import { CreateBucket } from './CreateBucket';
 export function BucketsPage() {
   const buckets = useBuckets();
   const [creating, setCreating] = useState(false);
-  const add = <Button onClick={() => setCreating(true)}><Plus className="size-4" /> {t('Register bucket')}</Button>;
+  const add = <Button onClick={() => setCreating(true)}><Plus className="icon" /> {t('Register bucket')}</Button>;
   return (
     <>
       <PageHeader title={t('Buckets')} text={t('S3-compatible buckets where apps store their files.')}>{add}</PageHeader>
@@ -17,7 +17,7 @@ export function BucketsPage() {
           all.length === 0 ? (
             <Empty title={t('No buckets yet')}><p>{t('Register one that already exists at your provider. Several apps can share it.')}</p></Empty>
           ) : (
-            <ul className="grid gap-4 lg:grid-cols-2" data-stagger>{all.map((b) => <BucketCard key={b.id} bucket={b} />)}</ul>
+            <ul className="card-grid" data-stagger>{all.map((b) => <BucketCard key={b.id} bucket={b} />)}</ul>
           )
         }
       </Query>

@@ -12,10 +12,10 @@ export function UploadActions({ onFiles, onFolder }: { onFiles: (files: { path: 
     input.value = '';
   };
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button variant="outline" small onClick={() => setNaming(true)}><FolderPlus className="size-4" /> {t('New folder')}</Button>
-      <Button variant="outline" small onClick={() => folderInput.current?.click()}><FolderUp className="size-4" /> {t('Upload folder')}</Button>
-      <Button small onClick={() => filesInput.current?.click()}><Upload className="size-4" /> {t('Upload files')}</Button>
+    <div className="actions">
+      <Button variant="outline" small onClick={() => setNaming(true)}><FolderPlus className="icon" /> {t('New folder')}</Button>
+      <Button variant="outline" small onClick={() => folderInput.current?.click()}><FolderUp className="icon" /> {t('Upload folder')}</Button>
+      <Button small onClick={() => filesInput.current?.click()}><Upload className="icon" /> {t('Upload files')}</Button>
       <input ref={filesInput} type="file" multiple hidden onChange={(e) => pick(e.currentTarget)} />
       <input ref={(el) => { folderInput.current = el; el?.setAttribute('webkitdirectory', ''); }} type="file" hidden onChange={(e) => pick(e.currentTarget)} />
       {naming && (

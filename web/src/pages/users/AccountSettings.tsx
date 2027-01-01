@@ -21,7 +21,7 @@ export function AccountSettings({ user, self, queryKey }: { user: User; self: bo
   };
   return (
     <Section title={t('Account')}>
-      <div className="divide-y divide-ink-200 dark:divide-ink-800">
+      <div className="divided">
         <SettingRow title={t('Active')} text={t('An inactive user cannot sign in or use their tokens.')}>
           <Switch className="check-only" label={t('Active')} checked={user.active} disabled={self || flags.isPending} onChange={(e) => flags.mutate({ active: e.target.checked })} />
         </SettingRow>

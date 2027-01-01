@@ -31,16 +31,16 @@ export function Preview({ app, file, onClose }: { app: App; file: FileObject; on
       <Query query={content}>
         {(data) =>
           typeof data === 'string' ? (
-            <pre className="max-h-[60dvh] overflow-auto rounded-xl bg-ink-100 p-4 font-mono text-xs dark:bg-ink-950">{data || t('(empty)')}</pre>
+            <pre className="preview__text">{data || t('(empty)')}</pre>
           ) : (
-            url && <img src={url} alt={name} className="mx-auto max-h-[60dvh] rounded-xl object-contain" />
+            url && <img src={url} alt={name} className="preview__image" />
           )
         }
       </Query>
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="muted text-xs">{formatBytes(file.size)} · {formatDate(file.last_modified)}</p>
+      <div className="preview__foot">
+        <p className="caption">{formatBytes(file.size)} · {formatDate(file.last_modified)}</p>
         <Button small href={downloadURL(app.slug, file.path)} download>
-          <Download className="size-4" /> {t('Download')}
+          <Download className="icon" /> {t('Download')}
         </Button>
       </div>
     </Modal>

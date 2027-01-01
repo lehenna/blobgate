@@ -19,21 +19,21 @@ export function MountsField({ mounts, apps, onChange }: { mounts: Mount[]; apps:
   const options = apps.map((a) => ({ value: a.slug, label: a.name }));
   const value = (e: { target: unknown }) => (e.target as HTMLInputElement).value;
   return (
-    <fieldset className="grid gap-3">
-      <legend className="mb-1.5 text-sm font-semibold">{t('Published folders')}</legend>
+    <fieldset className="mounts">
+      <legend className="mounts__legend">{t('Published folders')}</legend>
       {mounts.map((m, i) => (
-        <div key={ids[i]} className="grid grid-cols-[1fr_1fr_1fr_auto] items-center gap-2">
+        <div key={ids[i]} className="mounts__row">
           <Field className="sr-label" label={t('Public path')} placeholder={t('public path')} value={m.path} onChange={(e) => set(i, { path: value(e) })} />
           <Select className="sr-label" label={t('App')} options={options} value={m.app || apps[0]?.slug} onSlChange={(e) => set(i, { app: e.detail })} />
           <Field className="sr-label" label={t('Folder of the app')} placeholder={t('folder')} value={m.folder} onChange={(e) => set(i, { folder: value(e) })} />
           <IconButton label={t('Remove folder')} danger disabled={mounts.length === 1} onClick={() => remove(i)}>
-            <Trash2 className="size-4" />
+            <Trash2 className="icon" />
           </IconButton>
         </div>
       ))}
-      <p className="muted text-xs">{t('Leave the public path empty to publish at the root, and the folder empty to publish the whole app.')}</p>
-      <Button small variant="ghost" className="justify-self-start" onClick={add}>
-        <Plus className="size-4" /> {t('Add folder')}
+      <p className="caption">{t('Leave the public path empty to publish at the root, and the folder empty to publish the whole app.')}</p>
+      <Button small variant="ghost" className="mounts__add" onClick={add}>
+        <Plus className="icon" /> {t('Add folder')}
       </Button>
     </fieldset>
   );

@@ -16,7 +16,7 @@ export function AppSettings({ app }: { app: App }) {
     success: t('App deleted'),
   });
   return (
-    <div className="card divide-y divide-ink-200 dark:divide-ink-800">
+    <div className="card divided">
       <SettingRow title={app.active ? t('App active') : t('App inactive')} text={t('While inactive, nobody can use its files, from the panel, the API or a CDN.')}>
         <Switch label={t('Active')} checked={app.active} disabled={toggle.isPending} onChange={(e) => toggle.mutate(e.target.checked)} />
       </SettingRow>

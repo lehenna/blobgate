@@ -13,33 +13,33 @@ export function BucketCard({ bucket: b }: { bucket: Bucket }) {
   const test = useAction({ run: () => api.post<TestResult>(`/buckets/${b.id}/test`) });
   const remove = useAction({ run: () => api.delete(`/buckets/${b.id}`), refresh: [keys.buckets], success: t('Bucket removed') });
   return (
-    <li className="card flex flex-col p-5">
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="text-lg font-extrabold break-words">{b.name}</h2>
+    <li className="card entity-card">
+      <div className="entity-card__head">
+        <h2 className="entity-card__name">{b.name}</h2>
         <Badge>{count(b.apps, 'app')}</Badge>
       </div>
-      <dl className="mt-3 mb-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-        <dt className="muted">Bucket</dt><dd className="font-mono text-xs leading-5 break-all">{b.bucket}</dd>
-        <dt className="muted">Endpoint</dt><dd className="font-mono text-xs leading-5 break-all">{b.endpoint}</dd>
-        <dt className="muted">{t('Region')}</dt><dd className="font-mono text-xs leading-5">{b.region}</dd>
+      <dl className="facts">
+        <dt>Bucket</dt><dd>{b.bucket}</dd>
+        <dt>Endpoint</dt><dd>{b.endpoint}</dd>
+        <dt>{t('Region')}</dt><dd>{b.region}</dd>
       </dl>
       {test.data && (
-        <p role="status" className={`mb-4 flex gap-2 rounded-xl border px-3.5 py-2.5 text-sm break-words ${test.data.ok ? 'border-emerald-600/40 bg-emerald-600/10' : 'border-red-600/40 bg-red-600/10'}`}>
-          {test.data.ok ? <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden /> : <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />}
-          <span className="min-w-0 break-words">{outcome(test.data)}</span>
+        <p role="status" className={`callout callout--result callout--${test.data.ok ? 'ok' : 'failed'}`}>
+          {test.data.ok ? <CircleCheck className="callout__icon" aria-hidden /> : <CircleAlert className="callout__icon" aria-hidden />}
+          <span className="callout__text">{outcome(test.data)}</span>
         </p>
       )}
-      <div className="mt-auto flex items-center gap-2">
-        <Button small variant="outline" busy={test.isPending} onClick={() => test.mutate()}><PlugZap className="size-4" /> {t('Test connection')}</Button>
-        <Button small variant="ghost" onClick={() => setEditing(true)}><KeyRound className="size-4" /> {t('Credentials')}</Button>
+      <div className="entity-card__foot">
+        <Button small variant="outline" busy={test.isPending} onClick={() => test.mutate()}><PlugZap className="icon" /> {t('Test connection')}</Button>
+        <Button small variant="ghost" onClick={() => setEditing(true)}><KeyRound className="icon" /> {t('Credentials')}</Button>
         {b.apps === 0 && (
           <ConfirmIconButton
             label={t('Remove {name}', { name: b.name })}
-            className="ml-auto"
+            className="entity-card__last"
             question={{ title: t('Remove bucket'), text: t('“{name}” will be removed from Blobgate. The real bucket and its files are not touched.', { name: b.name }), action: t('Remove bucket') }}
             onConfirm={() => remove.mutate()}
           >
-            <Trash2 className="size-4" />
+            <Trash2 className="icon" />
           </ConfirmIconButton>
         )}
       </div>
