@@ -14,7 +14,7 @@ export function CdnCard({ cdn: c, onEdit }: { cdn: Cdn; onEdit: () => void }) {
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-lg font-extrabold break-words">{c.name}</h2>
         <div className="flex flex-wrap justify-end gap-1.5">
-          <Badge>{cacheModes[c.cache].label.toLowerCase()}</Badge>
+          <Badge>{t(cacheModes[c.cache].label).toLowerCase()}</Badge>
           {c.rateLimit > 0 && <Badge>{c.rateLimit}/min</Badge>}
         </div>
       </div>

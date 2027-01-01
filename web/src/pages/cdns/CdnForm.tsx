@@ -43,7 +43,7 @@ export function CdnForm({ cdn, onClose }: { cdn?: Cdn; onClose: () => void }) {
             <Field label={t('Identifier')} value={id} onChange={(e) => setSlug(e.target.value)} disabled={!!cdn} required maxLength={63} pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?" hint={t('Used in the public URL. It cannot be changed later.')} />
             <MountsField mounts={value.mounts} apps={all} onChange={(mounts) => set({ mounts })} />
             <Field label={t('Domain (optional)')} value={value.domain} onChange={(e) => set({ domain: e.target.value })} placeholder="cdn.example.com" hint={t('Requests for this domain are served without the identifier in the path.')} />
-            <Cards label={t('Cache')} options={Object.entries(cacheModes).map(([mode, { label, hint, icon }]) => ({ value: mode, label, text: hint, icon }))} value={value.cache} onChange={(cache) => set({ cache: cache as CacheMode })} />
+            <Cards label={t('Cache')} options={Object.entries(cacheModes).map(([mode, { label, hint, icon }]) => ({ value: mode, label: t(label), text: t(hint), icon }))} value={value.cache} onChange={(cache) => set({ cache: cache as CacheMode })} />
             {value.cache === 'ttl' && <NumberStepper label={t('Cache time')} unit={t('seconds')} step={60} min={1} value={value.maxAge} onChange={(e) => set({ maxAge: numberOf(e) })} />}
             <Switch label={t('Limit requests from each visitor')} checked={value.rateLimit > 0} onChange={(e) => set({ rateLimit: (e.target as HTMLInputElement).checked ? 600 : 0, burst: 0 })} />
             {value.rateLimit > 0 && (

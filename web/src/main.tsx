@@ -6,6 +6,7 @@ import { ApiError } from './lib/api';
 import { setSession } from './lib/session';
 import { onUploadDone } from './lib/uploads';
 import { Root } from './Root';
+import { useLanguage } from './ui/i18n';
 import './style.css';
 
 // If the session expires on any request, go back to the sign-in screen.
@@ -21,6 +22,12 @@ const client: QueryClient = new QueryClient({
 });
 onUploadDone((app) => client.invalidateQueries({ queryKey: ['files', app] }));
 
+// Root is created here, so a change of language repaints all of it without losing what is on screen.
+function Localized() {
+  useLanguage();
+  return <Root />;
+}
+
 // The demo lives on a static site, with no server that understands the routes.
 const Router = import.meta.env.MODE === 'demo' ? HashRouter : BrowserRouter;
 
@@ -28,7 +35,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={client}>
       <Router>
-        <Root />
+        <Localized />
       </Router>
     </QueryClientProvider>
   </StrictMode>,

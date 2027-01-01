@@ -15,9 +15,9 @@ function texts(files, mark) {
   });
 }
 
-/* The panel marks each text with t(). The server answers with fixed sentences: those the panel can receive are read from the Go code. */
+/* The panel marks each text with t() or msg(). The server answers with fixed sentences: those the panel can receive are read from the Go code. */
 const used = new Set([
-  ...texts('web/src/**/*.{ts,tsx}', `\\bt\\(\\s*${literal}`),
+  ...texts('web/src/**/*.{ts,tsx}', `\\b(?:t|msg)\\(\\s*${literal}`),
   ...texts('internal/**/*.go', `fault\\.Rule\\(${literal}`).map(sentence),
   ...texts('internal/{access,objects}/*.go', `errors\\.New\\(${literal}`).map(sentence),
   ...texts('internal/httpx/status.go', `http\\.Status\\w+, ${literal}`).map(sentence),

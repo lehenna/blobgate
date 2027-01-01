@@ -65,7 +65,7 @@ function AppCard({ app: a, admin }: { app: App; admin: boolean }) {
         {admin ? (
           <p className="muted min-w-0 truncate text-xs" data-tip={`${a.bucket} / ${a.prefix}`}>{a.bucket} / {a.prefix}</p>
         ) : (
-          permLabels.filter(([k]) => a.perm[k]).map(([k, label]) => <Badge key={k}>{label.toLowerCase()}</Badge>)
+          permLabels.filter(([k]) => a.perm[k]).map(([k, label]) => <Badge key={k}>{t(label).toLowerCase()}</Badge>)
         )}
       </div>
     </Link>
