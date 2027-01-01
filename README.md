@@ -2,7 +2,7 @@
 
 A gate between your applications and your S3 storage. Each app stores its files with its own token, can only reach its own space, and never sees the bucket credentials.
 
-**[Website](https://lehenna.github.io/blobgate/)** · **[Try the demo](https://lehenna.github.io/blobgate/demo/)** (simulated, runs in your browser)
+**[Website](https://blobgate.lehenna.com/)** · **[Try the demo](https://blobgate.lehenna.com/demo/)** (simulated, runs in your browser)
 
 ![Files of an app in the Blobgate panel](docs/panel.jpg)
 
